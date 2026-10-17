@@ -153,7 +153,7 @@ partial class Room {
 				noCallTime = DateTime.UtcNow.AddMilliseconds(750);
 
 				if ((moveStarted = pn == turnIndex) && optTricks != ModeTricks.FORCED) {
-					NextTurnAfterPass(p);
+					PassTurn(p);
 				}
 			}
 		}
@@ -266,7 +266,7 @@ partial class Room {
 			msg.PutInt(-1);
 
 			if (optTricks != ModeTricks.FORCED) {
-				NextTurnAfterPass(p);
+				PassTurn(p);
 			}
 
 			challengePossible = false;
@@ -361,7 +361,7 @@ partial class Room {
 
 				if (!endTrick) {
 					if (optTricks == ModeTricks.SINGLE_TURN && trickTurn != 0) {
-						NextTurnAfterPass(p);
+						PassTurn(p);
 					} else {
 						if (optTricks == ModeTricks.PASS_TURN) {
 							UnsetPassed();

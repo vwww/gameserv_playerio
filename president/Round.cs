@@ -231,7 +231,7 @@ partial class Room {
 					if (gamePhase == GamePhase.PLAYING_MUST_EQUALIZE && optEqualize == ModeEqualize.CONTINUE_OR_SKIP) {
 						turnIndex = NextUnpassed(turnIndex);
 					} else {
-						NextTurnAfterPass(p);
+						PassTurn(p);
 					}
 					gamePhase = GamePhase.PLAYING;
 				}
@@ -461,7 +461,7 @@ partial class Room {
 			if (gamePhase == GamePhase.PLAYING_MUST_EQUALIZE && optEqualize == ModeEqualize.CONTINUE_OR_SKIP) {
 				turnIndex = NextUnpassed(turnIndex);
 			} else {
-				NextTurnAfterPass(p);
+				PassTurn(p);
 			}
 
 			gamePhase = GamePhase.PLAYING;
@@ -542,16 +542,12 @@ partial class Room {
 			passIndex = -1;
 			if (!endTrick) {
 				if (optPass == ModePass.SINGLE_TURN && !firstTurn) {
-					NextTurnAfterPass(p);
+					PassTurn(p);
 				} else {
 					if (optPass == ModePass.PASS_TURN) {
 						UnsetPassed();
 					}
-					turnIndex = nextIndex;
-
-					if (forceSkip) {
-						turnIndex = NextUnpassed(turnIndex);
-					}
+					turnIndex = forceSkip ? NextUnpassed(nextIndex) : nextIndex;
 				}
 			}
 

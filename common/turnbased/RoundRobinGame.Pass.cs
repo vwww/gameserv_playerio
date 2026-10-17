@@ -9,7 +9,7 @@ partial class Room {
 		trickTurn = 0;
 	}
 
-	void NextTurnAfterPass(RoundPlayerInfo p) {
+	void PassTurn(RoundPlayerInfo p) {
 		var nextIndex = NextUnpassed(turnIndex);
 		if (nextIndex == turnIndex || passIndex < 0 && NextUnpassed(nextIndex) == turnIndex) {
 			turnIndex = passIndex < 0 ? nextIndex : passIndex;
