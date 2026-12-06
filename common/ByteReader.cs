@@ -1,18 +1,16 @@
 class ByteReader {
 	private readonly byte[] buf;
-	private int pos;
-	private readonly int len;
+	private uint pos;
+	private readonly uint len;
 
-	public ByteReader(byte[] buf) : this(buf, buf.Length) { }
-
-	public ByteReader(byte[] buf, int len) {
+	public ByteReader(byte[] buf) {
 		this.buf = buf;
 		this.pos = 0;
-		this.len = len;
+		this.len = (uint)buf.Length;
 	}
 
 	public bool Overread { get; private set; } = false;
-	public int Remaining => len - pos;
+	public uint Remaining => len - pos;
 
 	public byte Get() {
 		if (pos == len) {
@@ -20,6 +18,17 @@ class ByteReader {
 			return 0;
 		}
 		return buf[pos++];
+	}
+
+	public void GetMany(byte[] b, uint offset, uint len) {
+		if (len > Remaining) {
+			Overread = true;
+			pos = this.len;
+			return;
+		}
+
+		Array.Copy(buf, pos, b, offset, len);
+		pos += len;
 	}
 
 	public ushort GetUShort() {
@@ -42,7 +51,8 @@ class ByteReader {
 	}
 
 	public double GetFloat64() {
-		var b = new[] { Get(), Get(), Get(), Get(), Get(), Get(), Get(), Get() };
+		var b = new byte[8];
+		GetMany(b, 0, 8);
 		if (BitConverter.IsLittleEndian) Array.Reverse(b);
 		return BitConverter.ToDouble(b, 0);
 	}
@@ -67,18 +77,16 @@ class ByteReader {
 
 		var b = new byte[8];
 		if (c == 0xff) {
-			Array.Copy(buf, pos, b, 0, 8);
-			pos += 8;
+			GetMany(b, 0, 8);
 			if (BitConverter.IsLittleEndian) Array.Reverse(b);
 			return BitConverter.ToUInt64(b, 0);
 		}
 
-		var i = (int)GetULongIndex(c);
+		var i = GetULongIndex(c);
 		var len = 7 - i;
 
-		b[i] = (byte)(c & (0xff >> len));
-		Array.Copy(buf, pos, b, i + 1, len);
-		pos += len;
+		b[i] = (byte)(c & (0xff >> (int)len));
+		GetMany(b, i + 1, len);
 		if (BitConverter.IsLittleEndian) Array.Reverse(b);
 		return BitConverter.ToUInt64(b, 0) + i switch {
 			0 => 0x2040810204080,
