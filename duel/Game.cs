@@ -212,6 +212,7 @@ partial class Room {
 		private void Init() {
 			Kills = 0;
 			Deaths = 0;
+			Combo = 0;
 			IsAlive = false;
 			IsValid = true;
 			Score = 0;
