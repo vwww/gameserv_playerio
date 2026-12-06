@@ -181,6 +181,11 @@ partial class Room {
 		if (dx.x > COLLISION_DIST || dx.y > COLLISION_DIST) return;
 		var l = dx.LengthSquared();
 		if (l > COLLISION_DIST * COLLISION_DIST) return;
+		if (l == 0) {
+			// ball is at center of player, move it up
+			l = 1;
+			dx.y = 1;
+		}
 
 		// move out of the bounding box
 		l = Math.Sqrt(l);
@@ -212,20 +217,21 @@ partial class Room {
 
 		Vec2 normal;
 
+		var l = 1.0;
 		if (closest.x == b.o.x && closest.y == b.o.y) {
 			// inside: just force the ball to go up
 			closest.y = netHeight;
 			normal.x = 0;
-			normal.y = netHeight - b.o.y;
+			normal.y = 1;
 		} else {
 			// outside: check if ball is too far away
 			normal = b.o - closest;
-			if (normal.LengthSquared() > radiusBall * radiusBall) {
+			l = normal.LengthSquared();
+			if (l > radiusBall * radiusBall) {
 				return;
 			}
+			l = Math.Sqrt(l);
 		}
-
-		var l = normal.Length();
 
 		// move out of the bounding box
 		b.o = closest + (normal * (radiusBall / l * 1.01));
