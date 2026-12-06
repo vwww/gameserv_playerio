@@ -23,6 +23,7 @@ sealed class UT3GameState {
 	public void Reset(UT3GameOptions options) {
 		this.options = options;
 		moveHistory.Clear();
+		isOMove = false;
 		mustMoveBoard = -1;
 		flags = 0;
 		flagsFinal = 0;
