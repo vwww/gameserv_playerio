@@ -123,7 +123,7 @@ partial class Room {
 			var now = DateTime.UtcNow;
 
 			// Apply physics
-			if (now > lastPhysics) {
+			while (now > lastPhysics) {
 				PhysicsFrame();
 				lastPhysics += TimeSpan.FromMilliseconds(1000.0 / PHYS_FPS);
 			}
