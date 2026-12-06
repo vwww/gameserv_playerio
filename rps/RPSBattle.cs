@@ -34,7 +34,7 @@ static class RPSBattle {
 		var bestScore = long.MinValue;
 		for (byte i = 0; i < 3; i++) {
 			var countWithMove = (ulong[])count.Clone();
-			count[i] += extraCount;
+			countWithMove[i] += extraCount;
 
 			var battleResults = CalculateBattleResults(countWithMove, modeInverted, modeCount);
 			var ltw = CalculateLTW(countWithMove, battleResults)[i];
