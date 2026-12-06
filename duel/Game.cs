@@ -330,21 +330,22 @@ partial class Room {
 	}
 
 	void SpawnPlayer(DuelPlayer p) {
+		p.M = massStart;
+		p.R = PL_RAD_START;
+		p.BotDivider = 0;
+
 		// brute-force spawn position
 		for (var i = 0; i < 256; i++) {
 			p.O.x = rng.NextDouble() * MAX_W;
 			p.O.y = rng.NextDouble() * MAX_H;
 
-			if (!duelPlayers.Any(pp => p.Collide(pp, overlapSmall))) {
+			if (!duelPlayers.Any(pp => pp.IsAlive && p.Collide(pp, overlapSmall))) {
 				break;
 			}
 		}
 
 		p.D.x = p.O.x;
 		p.D.y = p.O.y;
-		p.M = massStart;
-		p.R = PL_RAD_START;
 		p.IsAlive = true;
-		p.BotDivider = 0;
 	}
 }
