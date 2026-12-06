@@ -19,9 +19,9 @@ static class Util {
 		var buf = new List<char>(maxLen);
 		var p = ' ';
 		foreach (var c in rawName) {
-			if ((c >= 'A' && c < 'Z')
-			|| (c >= 'a' && c < 'z')
-			|| (c >= '0' && c < '9')
+			if ((c >= 'A' && c <= 'Z')
+			|| (c >= 'a' && c <= 'z')
+			|| (c >= '0' && c <= '9')
 			|| c == '_'
 			|| c == ' ' && p != ' ') {
 				buf.Add(c);
