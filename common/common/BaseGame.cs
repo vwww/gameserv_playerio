@@ -77,12 +77,20 @@ partial class Room : Game<Player> {
 						numPlayers++;
 
 						// player join
-						PlayerJoined(player, new ByteReader(b));
-						return;
+						var msg = new ByteReader(b);
+						PlayerJoined(player, msg);
+						if (msg.Remaining != 0 || msg.Overread) {
+							PlayerLeaving(player);
+							players[player.cn] = null;
+							numPlayers--;
+							break;
+						} else {
+							return;
+						}
 					}
 				}
 
-				// disconnect: too many players
+				// disconnect: too many players, or bad join message
 				player.Disconnect();
 				player.cn = -2;
 			}
