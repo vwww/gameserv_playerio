@@ -351,7 +351,7 @@ partial class Room {
 	}
 
 	int SelectTarget(int pn, int exclude = -1) {
-		if (0 <= pn && pn < playerInfo.Count && pn != exclude) {
+		if (0 <= pn && pn < playerInfo.Count && pn != exclude && !playerInfo[pn].immune) {
 			return pn;
 		}
 
