@@ -66,6 +66,7 @@ partial class Room : Game<Player> {
 					if (!ProcessMessage(player, msg) || msg.Overread) {
 						// disconnect: tag type or overread
 						player.Disconnect();
+						break;
 					}
 				}
 			} else if (player.cn == -1) {
