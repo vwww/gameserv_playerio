@@ -92,6 +92,8 @@ partial class Room {
 	const int PHYS_FPS = 40;
 	// Network world states per second
 	const int NETW_FPS = 25;
+	// Maximum physics frames to process every network frame
+	const int MAX_PHYS_FRAMES_PER_NETW_FRAME = 16;
 
 	// Arena constants
 	const double MAX_W = 1600.0;
@@ -123,8 +125,8 @@ partial class Room {
 			var now = DateTime.UtcNow;
 
 			// Apply physics
-			int physFramesLimit = 16;
-			while (now > lastPhysics && physFramesLimit-- > 0) {
+			int framesLeft = MAX_PHYS_FRAMES_PER_NETW_FRAME;
+			while (now > lastPhysics && framesLeft-- > 0) {
 				PhysicsFrame();
 				lastPhysics += TimeSpan.FromMilliseconds(1000.0 / PHYS_FPS);
 			}

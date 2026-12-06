@@ -73,6 +73,8 @@ partial class Room {
 	const int PHYS_FPS = 120;
 	// Network world states per second
 	const int NETW_FPS = 40;
+	// Maximum physics frames to process every network frame
+	const int MAX_PHYS_FRAMES_PER_NETW_FRAME = 16;
 
 	// Net constants
 	const double NET_W = 0.02;
@@ -397,8 +399,8 @@ partial class Room {
 				BotThink();
 
 				// Apply physics
-				int physFramesLimit = 16;
-				while (winner == 0 && now > lastPhysics && physFramesLimit-- > 0) {
+				int framesLeft = MAX_PHYS_FRAMES_PER_NETW_FRAME;
+				while (winner == 0 && now > lastPhysics && framesLeft-- > 0) {
 					PhysicsFrame(ref winner);
 					lastPhysics += TimeSpan.FromMilliseconds(1000.0 / PHYS_FPS);
 				}
