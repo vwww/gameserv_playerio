@@ -324,8 +324,8 @@ partial class Room {
 				// limit cards to hand
 				for (var i = 0; i < (int)CardRank.NUM; i++) {
 					if (pendingMoveCards.count[i] > p.hand.count[i]) {
-						pendingMoveCards.count[i] = p.hand.count[i];
 						pendingMoveCards.total -= pendingMoveCards.count[i] - p.hand.count[i];
+						pendingMoveCards.count[i] = p.hand.count[i];
 					}
 				}
 
