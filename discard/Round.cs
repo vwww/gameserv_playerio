@@ -207,14 +207,9 @@ partial class Room {
 		} else {
 			used = otherCard;
 		}
-		if (used == 8) {
-			// when voluntarily discarding 8, discard during elimination step
-			p.hand = 8;
-		} else {
-			p.discarded.Add(used);
-			p.discardedSum += used;
-			discardCount[used - 1]++;
-		}
+		p.discarded.Add(used);
+		p.discardedSum += used;
+		discardCount[used - 1]++;
 
 		target = SelectTarget(target, used == 5 ? -1 : turnIndex); // 5 can target self
 		var targetPlayer = target == -1 ? null : playerInfo[target];
