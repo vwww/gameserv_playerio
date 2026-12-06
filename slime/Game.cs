@@ -391,7 +391,8 @@ partial class Room {
 				BotThink();
 
 				// Apply physics
-				while (winner == 0 && now > lastPhysics) {
+				int physFramesLimit = 16;
+				while (winner == 0 && now > lastPhysics && physFramesLimit-- > 0) {
 					PhysicsFrame(ref winner);
 					lastPhysics += TimeSpan.FromMilliseconds(1000.0 / PHYS_FPS);
 				}
