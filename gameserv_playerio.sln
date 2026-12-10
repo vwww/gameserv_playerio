@@ -26,6 +26,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "duel", "duel\duel.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "cribbage", "cribbage\cribbage.csproj", "{ACF38483-4CA7-438F-AAA0-00EEE5A1F6AA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "secret-hitler", "secret-hitler\secret-hitler.csproj", "{80486E71-C4A2-4005-901C-BCF3CE2383F6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -180,6 +182,18 @@ Global
 		{ACF38483-4CA7-438F-AAA0-00EEE5A1F6AA}.Release|x64.Build.0 = Release|Any CPU
 		{ACF38483-4CA7-438F-AAA0-00EEE5A1F6AA}.Release|x86.ActiveCfg = Release|Any CPU
 		{ACF38483-4CA7-438F-AAA0-00EEE5A1F6AA}.Release|x86.Build.0 = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|x64.Build.0 = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Debug|x86.Build.0 = Debug|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|x64.ActiveCfg = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|x64.Build.0 = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|x86.ActiveCfg = Release|Any CPU
+		{80486E71-C4A2-4005-901C-BCF3CE2383F6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

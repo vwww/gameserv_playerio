@@ -29,10 +29,12 @@ partial class Room {
 	}
 	partial void WriteRoundStartInfo3(ByteWriter b);
 
+	static int RemapBotPN(int pn) => pn < 0 ? pn - 1 : pn;
+
 	void WriteWelcomeRoundPlayers(ByteWriter b) {
 		// Write player infos
 		foreach (var p in playerInfo) {
-			b.PutInt(p.owner);
+			b.PutInt(RemapBotPN(p.owner));
 			WritePlayerInfo(b, p);
 		}
 		b.PutInt(-1);
@@ -54,7 +56,7 @@ partial class Room {
 
 	void WriteRoundStartPlayers(ByteWriter b) {
 		foreach (var p in playerInfo) {
-			b.PutInt(p.owner);
+			b.PutInt(RemapBotPN(p.owner));
 		}
 		b.PutInt(-1);
 	}
@@ -93,9 +95,9 @@ partial class Room {
 	bool EliminatePlayer(int pn, out bool moveStarted, bool early = false) {
 		var p = playerInfo[pn];
 		var d = new RoundDiscInfo();
-		var c = players[p.owner];
+		var c = p.owner >= 0 ? players[p.owner] : null;
 
-		d.ownerName = c.name;
+		d.ownerName = c?.name ?? "b";
 		d.ownerNum = p.owner;
 
 		var b = new ByteWriter();

@@ -1,6 +1,6 @@
 static class RandomUtil {
-	public static void Shuffle<T>(this RNG r, IList<T> list) {
-		for (int i = 0; i < list.Count - 1; i++) {
+	public static void Shuffle<T>(this RNG r, IList<T> list, int start = 0) {
+		for (int i = start; i < list.Count - 1; i++) {
 			int j = r.Next(i, list.Count);
 
 			if (i != j) {
