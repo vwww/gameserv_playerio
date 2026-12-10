@@ -44,11 +44,13 @@ partial class Room {
 
 		// Write disc infos
 		foreach (var d in discInfo) {
-			b.PutString(d.ownerName);
-			b.PutInt(d.ownerNum);
+			b.PutInt(RemapBotPN(d.ownerNum));
+			if (d.ownerNum >= 0) {
+				b.PutString(d.ownerName);
+			}
 			WriteDiscInfo(b, d);
 		}
-		b.Add(0);
+		b.PutInt(-1);
 		if (discInfo.Count > 0) {
 			b.PutInt(discIndex);
 		}
@@ -97,7 +99,7 @@ partial class Room {
 		var d = new RoundDiscInfo();
 		var c = p.owner >= 0 ? players[p.owner] : null;
 
-		d.ownerName = c?.name ?? "b";
+		d.ownerName = c?.name;
 		d.ownerNum = p.owner;
 
 		var b = new ByteWriter();
