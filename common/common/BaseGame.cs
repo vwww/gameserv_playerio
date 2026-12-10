@@ -6,7 +6,7 @@ partial class Room : Game<Player> {
 	const int MAX_PLAYERS = 64;
 	const int CONNECTION_TIMEOUT = 10000;
 	readonly Player[] players = new Player[MAX_PLAYERS];
-	byte numPlayers = 0;
+	byte numPlayers = 0; // currently unused but might be written to RoomData in the future
 
 	partial void Setup();
 	partial void PlayerJoined(Player player, ByteReader msg);
