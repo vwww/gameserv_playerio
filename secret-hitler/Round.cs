@@ -212,10 +212,14 @@ partial class Room {
 		d.role = p.role;
 		b.PutULong(d.duration = (ulong)(DateTime.UtcNow - startTime).TotalMilliseconds);
 
-		c.score.AddLoss();
-		if (newMove = !p.executed) {
-			playersAlive--;
+		var noPenalty = playerInfo.All((pl) => pl.owner < 0 || pl == p);
+		if (newMove = noPenalty || !p.executed) {
+			if (!p.executed) {
+				playersAlive--;
+			}
 			phase = GamePhase.END_EARLY;
+		} else if (!noPenalty) {
+			c.score.AddLoss();
 		}
 		moveStarted = false;
 
