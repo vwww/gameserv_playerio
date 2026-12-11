@@ -114,13 +114,15 @@ partial class Room {
 
 		// defer to avoid sending PLAYER_PRIVATE_INFO_ROLE before ROUND_START
 		ScheduleCallback(() => {
-			foreach (var p in playerInfo) {
-				if (p.owner >= 0) {
-					players[p.owner].Send(msgByRole[(int)p.role]);
+			lock (players) {
+				foreach (var p in playerInfo) {
+					if (p.owner >= 0) {
+						players[p.owner].Send(msgByRole[(int)p.role]);
+					}
 				}
-			}
 
-			InitializeTarget(CanNominate);
+				InitializeTarget(CanNominate);
+			}
 		}, 25);
 	}
 
@@ -149,8 +151,10 @@ partial class Room {
 
 			var botDelay = rng.Next(1000, 2000);
 			ScheduleCallback(() => {
-				if (state == GameState.ACTIVE) {
-					TurnEnd();
+				lock (players) {
+					if (state == GameState.ACTIVE) {
+						TurnEnd();
+					}
 				}
 			}, botDelay);
 		}
