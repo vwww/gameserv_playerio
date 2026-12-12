@@ -98,7 +98,7 @@ partial class Room {
 		d.discarded.Add(p.hand);
 		d.discardedSum = p.discardedSum + p.hand;
 
-		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
+		c?.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
 		discardCount[p.hand - 1]++;
 
@@ -112,11 +112,15 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
+		for (var i = -botCount; i < 0; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = i });
+		}
 		rng.Shuffle(playerInfo);
 		// turnIndex = 0;
 
 		// all suitable players for swapping with first
-		var firstCandidates = playerInfo.Select((p, i) => players[p.owner].score.lastRank == 1 ? i : -1).Where(i => i != -1).ToList();
+		var firstCandidates = playerInfo.Select((p, i) => PlayerIfHuman(p.owner)?.score.lastRank == 1 ? i : -1).Where(i => i != -1).ToList();
 
 		int pn = rng.Choice(firstCandidates); // will be 0 if list is empty
 		if (pn != 0) {
@@ -142,7 +146,7 @@ partial class Room {
 				rank = ordinalRank;
 			}
 
-			players[p.owner].score.AddRank(rank, playerInfo.Count + discInfo.Count);
+			PlayerIfHuman(p.owner)?.score.AddRank(rank, playerInfo.Count + discInfo.Count);
 
 			prev = p;
 			ordinalRank++;
@@ -164,7 +168,7 @@ partial class Room {
 			p.hand = drawPile[lastIndex];
 			drawPile.RemoveAt(lastIndex);
 
-			players[p.owner].Send(new ByteWriter()
+			PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MY_HAND)
 				.PutInt(p.hand)
 				.ToArray());
@@ -177,13 +181,28 @@ partial class Room {
 
 		var otherCard = drawPile[drawPile.Count - 1];
 
-		players[p.owner].Send(new ByteWriter()
-			.PutType(MsgS2C.PLAYER_PRIVATE_INFO_ALT_MOVE)
-			.PutInt(otherCard)
-			.PutType(MsgS2C.MOVE_CONFIRM) // init random move
-			.PutInt(((useHand = rng.NextBool()) ? 1 : 0) | ((guess = 0) << 1))
-			.PutInt(target = -1)
-			.ToArray());
+		if (p.owner < 0) {
+			// Make bot move (currently only tries to avoid losing with 8, otherwise random)
+			useHand = p.hand != 8 && (otherCard == 8 || rng.NextBool());
+			guess = 0;
+			target = -1;
+
+			ScheduleCallback(() => {
+				lock (players) {
+					if (state == GameState.ACTIVE) {
+						TurnEnd();
+					}
+				}
+			}, 2000);
+		} else {
+			players[p.owner].Send(new ByteWriter()
+				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_ALT_MOVE)
+				.PutInt(otherCard)
+				.PutType(MsgS2C.MOVE_CONFIRM) // init random move
+				.PutInt(((useHand = rng.NextBool()) ? 1 : 0) | ((guess = 0) << 1))
+				.PutInt(target = -1)
+				.ToArray());
+		}
 	}
 
 	void MoveEnded() {
@@ -288,7 +307,7 @@ partial class Room {
 		if (targetPlayer != null) {
 			switch (used) {
 				case 2:
-					players[p.owner].Send(new ByteWriter()
+					PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutInt(2)
 						.PutInt(target)
@@ -297,14 +316,14 @@ partial class Room {
 					break;
 
 				case 3:
-					players[p.owner].Send(new ByteWriter()
+					PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutInt(3)
 						.PutInt(target)
 						.PutInt(targetPlayer.hand)
 						.ToArray());
 
-					players[targetPlayer.owner].Send(new ByteWriter()
+					PlayerIfHuman(targetPlayer.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutInt(3)
 						.PutInt(turnIndex)
@@ -314,21 +333,21 @@ partial class Room {
 
 				case 5:
 					if (toElim != -1) break;
-					players[targetPlayer.owner].Send(new ByteWriter()
+					PlayerIfHuman(targetPlayer.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MY_HAND)
 						.PutInt(targetPlayer.hand)
 						.ToArray());
 					break;
 
 				case 6:
-					players[p.owner].Send(new ByteWriter()
+					PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutInt(6)
 						.PutInt(target)
 						.PutInt(p.hand)
 						.ToArray());
 
-					players[targetPlayer.owner].Send(new ByteWriter()
+					PlayerIfHuman(targetPlayer.owner)?.Send(new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutInt(6)
 						.PutInt(turnIndex)

@@ -1,5 +1,6 @@
 partial class Room {
 	int optTurnTime;
+	byte optBots;
 	ulong optDecks;
 	int optJokers;
 	bool optKeepJokers;
@@ -18,7 +19,7 @@ partial class Room {
 	bool optPenalizeFinalJoker;
 	ModeFirstTrick optFirstTrick;
 
-	const int MIN_PLAYERS_ACTIVE = 2;
+	int MIN_PLAYERS_ACTIVE;
 	int MAX_PLAYERS_ACTIVE => optDecks == 1 ? (52 + optJokers) >> 1 : 0;
 	// floor((52 + optJokers) * optDecks / 2)
 	// scum must be able to give 2 cards
@@ -26,6 +27,7 @@ partial class Room {
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
+		optBots = (byte)this.ParseGameProp("optBots", 3, 1, 125);
 		optDecks = this.ParseGameProp("optDecks", 1, 1, 1ul << 51);
 		optJokers = this.ParseGameProp("optJokers", 2, 0, 2);
 		optKeepJokers = this.ParseGameProp("optKeepJokers", false);
@@ -44,9 +46,12 @@ partial class Room {
 		optPenalizeFinalJoker = this.ParseGameProp("optPenalizeFinalJoker", false);
 		optFirstTrick = (ModeFirstTrick)this.ParseGameProp("optFirstTrick", (int)ModeFirstTrick.SCUM, 0, (int)ModeFirstTrick.NUM - 1);
 
+		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+
 		RoomData.Clear();
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optDecks", optDecks);
 		this.WriteGameProp("optJokers", optJokers);
 		this.WriteGameProp("optKeepJokers", optKeepJokers);
@@ -69,6 +74,7 @@ partial class Room {
 
 	void WriteWelcomeMode(ByteWriter w) {
 		w.PutInt(optTurnTime);
+		w.Add(optBots);
 		w.PutULong(optDecks);
 		w.Add((byte)(
 			optJokers

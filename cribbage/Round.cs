@@ -81,6 +81,10 @@ partial class Room {
 			p.cards.RemoveAt(discard0);
 		}
 
+		if (player == null) {
+			return;
+		}
+
 		var msg = new ByteWriter()
 			.PutType(MsgS2C.MOVE_CONFIRM);
 		msg.Add((byte)(discard0 | (discard1 << 3)));
@@ -177,6 +181,11 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
+		for (var i = -botCount; i < 0; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = i });
+		}
+
 		rng.Shuffle(playerInfo);
 		// turnIndex = 0;
 	}
@@ -199,7 +208,7 @@ partial class Room {
 				rank = ordinalRank;
 			}
 
-			players[p.owner].score.AddRank(rank, playerInfo.Count + discInfo.Count);
+			PlayerIfHuman(p.owner)?.score.AddRank(rank, playerInfo.Count + discInfo.Count);
 
 			prev = p;
 			ordinalRank++;
@@ -246,7 +255,7 @@ partial class Room {
 			}
 			// p.passed = false;
 
-			players[p.owner].Send(msg);
+			PlayerIfHuman(p.owner)?.Send(msg);
 		}
 
 		if (playerInfo.Count == 3) {
@@ -270,6 +279,43 @@ partial class Room {
 		}
 
 		pendingMove = 4;
+
+		if (gamePhase != GamePhase.PLAY) {
+			for (var i = 0; i < playerInfo.Count; i++) {
+				var p = playerInfo[i];
+				if (p.owner >= 0) continue;
+
+				var pn = i;
+				ScheduleCallback(() => {
+					lock (players) {
+						if (state == GameState.ACTIVE) {
+							if (gamePhase == GamePhase.DEAL) {
+								HandleMoveKeep(null, p, pn, 4, 5);
+							}
+
+							p.passed = true;
+							if (playerInfo.All(p => p.passed)) {
+								TurnEnd();
+							} else {
+								Broadcast(new ByteWriter()
+									.PutType(MsgS2C.MOVE_READY)
+									.PutInt(pn));
+							}
+						}
+					}
+				}, rng.Next(500, 2000));
+			}
+		} else if (playerInfo[turnIndex].owner < 0) {
+			// Make bot move (currently random)
+
+			ScheduleCallback(() => {
+				lock (players) {
+					if (state == GameState.ACTIVE) {
+						TurnEnd();
+					}
+				}
+			}, rng.Next(500, 1000));
+		}
 	}
 
 	bool SkipMove() {
@@ -300,7 +346,7 @@ partial class Room {
 					if (p.passed) {
 						p.passed = false;
 					} else {
-						HandleMoveKeep(players[p.owner], p, i, 4, 5);
+						HandleMoveKeep(PlayerIfHuman(p.owner), p, i, 4, 5);
 					}
 				}
 

@@ -1,5 +1,6 @@
 partial class Room {
 	int optTurnTime;
+	byte optBots;
 	bool optSpeed;
 	bool optInverted;
 	ulong optDecks;
@@ -22,6 +23,7 @@ partial class Room {
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
+		optBots = (byte)this.ParseGameProp("optBots", 1, 0, 125);
 		optSpeed = this.ParseGameProp("optSpeed", true);
 		optInverted = this.ParseGameProp("optInverted", false);
 		optDecks = this.ParseGameProp("optDecks", 1, 0, 1ul << 51);
@@ -54,6 +56,7 @@ partial class Room {
 		RoomData.Clear();
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optSpeed", optSpeed);
 		this.WriteGameProp("optInverted", optInverted);
 		this.WriteGameProp("optDecks", optDecks);
@@ -75,6 +78,7 @@ partial class Room {
 
 	void WriteWelcomeMode(ByteWriter w) {
 		w.PutInt(optTurnTime);
+		w.Add(optBots);
 		w.PutULong(optDecks);
 		w.Add((byte)(
 			(optSpeed ? (1 << 0) : 0)

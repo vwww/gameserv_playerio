@@ -71,7 +71,7 @@ partial class Room {
 		var msgPenalty = new ByteWriter()
 				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_PENALTY)
 				.PutCardCount(discardActualTotal);
-		players[victim.owner].Send(msgPenalty);
+		PlayerIfHuman(victim.owner)?.Send(msgPenalty);
 
 		if (optCheck != ModeCheck.ARBITER) {
 			var msgReveal = new ByteWriter()
@@ -160,7 +160,7 @@ partial class Room {
 
 		var rank = discIndex + (early ? playerInfo.Count : 1);
 		var totalPlayers = playerInfo.Count + discInfo.Count;
-		c.score.AddRank(rank, totalPlayers);
+		c?.score.AddRank(rank, totalPlayers);
 
 		var lastIndex = playerInfo.Count - 1;
 		// fix turnIndex
@@ -187,6 +187,11 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
+		for (var i = -botCount; i < 0; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = i });
+		}
+
 		rng.Shuffle(playerInfo);
 		turnIndex = rng.Next(playerInfo.Count);
 
@@ -205,7 +210,7 @@ partial class Room {
 		// handle last player
 		var rank = discIndex + 1;
 		var totalPlayers = 1 + discInfo.Count;
-		players[playerInfo[0].owner].score.AddRank(rank, totalPlayers);
+		PlayerIfHuman(playerInfo[0].owner)?.score.AddRank(rank, totalPlayers);
 
 		challengePossible = false;
 	}
@@ -233,7 +238,7 @@ partial class Room {
 			p.discardClaim.Reset();
 			p.passed = false;
 
-			players[p.owner].Send(new ByteWriter()
+			PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_HAND)
 				.PutCardCount(p.hand)
 				.ToArray());
@@ -245,6 +250,19 @@ partial class Room {
 	void MoveStarted() {
 		pendingMoveRank = (CardRank)(-1);
 		pendingMoveCards.Reset();
+
+		if (playerInfo[turnIndex].owner < 0) {
+			// Make bot move (currently arbitrary, unfortunately plays 0 cards when possible)
+			var botTime = challengePossible ? optCallTime : 500;
+
+			ScheduleCallback(() => {
+				lock (players) {
+					if (state == GameState.ACTIVE) {
+						TurnEnd();
+					}
+				}
+			}, botTime);
+		}
 	}
 
 	void MoveEnded() {
@@ -401,7 +419,7 @@ partial class Room {
 				var msgMover = new ByteWriter()
 						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_MOVE)
 						.PutCardCount(pendingMoveCards);
-				players[p.owner].Send(msgMover.ToArray());
+				PlayerIfHuman(p.owner)?.Send(msgMover.ToArray());
 			}
 
 			msg.PutInt((int)pendingMoveRank);

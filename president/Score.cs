@@ -5,9 +5,9 @@ partial class Player {
 	public bool CanResetScore() => score.CanReset();
 	public void ResetScore() => score.Reset();
 
-	public void AddResult(int rank, int playerCount) {
+	public void AddResult(int rank, int playerCount, int role) {
 		priority = rank;
-		score.AddRank(rank, playerCount);
+		score.AddRank(rank, playerCount, role);
 	}
 }
 
@@ -37,11 +37,11 @@ struct PlayerScorePresident {
 		Array.Clear(roleCount, 0, 5);
 	}
 
-	public void AddRank(int rank, int playerCount) {
+	public void AddRank(int rank, int playerCount, int role) {
 		rankLast = rank;
 		score += playerCount - rank + 1;
 
-		if ((roleLast = RankToRole(rank, playerCount)) == 2) {
+		if ((roleLast = role) == 2) {
 			if (streak < 0) {
 				streak = 0;
 			}

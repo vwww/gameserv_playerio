@@ -1,5 +1,5 @@
 partial class Room {
-	byte optBotBalance;
+	byte optBots;
 	byte optSkill;
 	byte optBotWin;
 	byte optTransfer;
@@ -18,7 +18,7 @@ partial class Room {
 	const uint DIMENSION_SCALE = 1_000_000;
 
 	void ParseMode() {
-		optBotBalance = (byte)this.ParseGameProp("optBotBalance", 16, 0, MAX_PLAYERS);
+		optBots = (byte)this.ParseGameProp("optBots", 16, 0, MAX_PLAYERS);
 		optSkill = (byte)this.ParseGameProp("optSkill", 80, 0, 100);
 		optBotWin = (byte)this.ParseGameProp("optBotWin", 90, 0, 100);
 		optTransfer = (byte)this.ParseGameProp("optTransfer", 75, 0, 100);
@@ -43,7 +43,7 @@ partial class Room {
 
 		RoomData.Clear();
 
-		this.WriteGameProp("optBotBalance", optBotBalance);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optSkill", optSkill);
 		this.WriteGameProp("optBotWin", optBotWin);
 		this.WriteGameProp("optTransfer", optTransfer);
@@ -53,7 +53,7 @@ partial class Room {
 	}
 
 	void WriteWelcomeMode(ByteWriter w) {
-		w.PutULong(optBotBalance);
+		w.PutULong(optBots);
 		w.Add(optSkill);
 		w.Add(optBotWin);
 		w.Add(optTransfer);

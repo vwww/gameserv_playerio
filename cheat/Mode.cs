@@ -1,6 +1,7 @@
 partial class Room {
 	int optTurnTime;
 	int optCallTime;
+	byte optBots;
 	ulong optDecks;
 	ModeCheck optCheck;
 	ModeTricks optTricks;
@@ -22,12 +23,13 @@ partial class Room {
 	bool optRank2dw;
 	bool optRankother;
 
-	const int MIN_PLAYERS_ACTIVE = 2;
+	int MIN_PLAYERS_ACTIVE = 2;
 	const int MAX_PLAYERS_ACTIVE = 0;
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
 		optCallTime = Math.Min(this.ParseGameProp("optCallTime", 3000, 2000, 10000), optTurnTime);
+		optBots = (byte)this.ParseGameProp("optBots", 3, 1, 125);
 		optDecks = this.ParseGameProp("optDecks", 1, 1, 1ul << 51);
 		optCheck = (ModeCheck)this.ParseGameProp("optCheck", (int)ModeCheck.PUBLIC, 0, (int)ModeCheck.NUM - 1);
 		optTricks = (ModeTricks)this.ParseGameProp("optTricks", (int)ModeTricks.FORCED, 0, (int)ModeTricks.NUM - 1);
@@ -49,6 +51,8 @@ partial class Room {
 		optRank2dw = this.ParseGameProp("optRank2dw", false);
 		optRankother = this.ParseGameProp("optRankother", false);
 
+		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+
 		if (!(optCountSame || optCountMore || optCountLess)) {
 			optCountSame = optCountMore = optCountLess = true;
 		}
@@ -60,6 +64,7 @@ partial class Room {
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
 		this.WriteGameProp("optCallTime", optCallTime);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optDecks", optDecks);
 		this.WriteGameProp("optCheck", (int)optCheck);
 		this.WriteGameProp("optTricks", (int)optTricks);
@@ -86,6 +91,7 @@ partial class Room {
 	void WriteWelcomeMode(ByteWriter w) {
 		w.PutInt(optTurnTime);
 		w.PutInt(optCallTime);
+		w.Add(optBots);
 		w.PutULong(optDecks);
 		w.Add((byte)(
 			(byte)optCheck

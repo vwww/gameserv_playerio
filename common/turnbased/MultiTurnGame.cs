@@ -40,4 +40,8 @@ partial class Room {
 			}
 		}
 	}
+
+	Player PlayerIfHuman(int cn) {
+		return cn >= 0 ? players[cn] : null;
+	}
 }

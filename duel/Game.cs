@@ -9,7 +9,7 @@ partial class Room {
 			var p = duelPlayers[i] = new DuelPlayer();
 			p.Reset();
 
-			if (i < optBotBalance) {
+			if (i < optBots) {
 				p.InitBot(rng.NextByte());
 			}
 		}
@@ -49,7 +49,7 @@ partial class Room {
 	void PlayerActivated2(Player player) {
 		var p = duelPlayers[player.cn];
 
-		if (numActive <= optBotBalance && !p.IsValid) {
+		if (numActive <= optBots && !p.IsValid) {
 			var bot = Array.FindLastIndex(duelPlayers, p => p.IsValid && p.owner < 0);
 			if (bot >= 0) {
 				duelPlayers[bot].Reset();
@@ -68,7 +68,7 @@ partial class Room {
 		var p = duelPlayers[player.cn];
 		p.Reset();
 
-		if (numActive < optBotBalance) {
+		if (numActive < optBots) {
 			p.InitBot(rng.NextByte());
 
 			var msg = new ByteWriter()

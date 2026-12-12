@@ -39,7 +39,7 @@ partial class Room {
 	bool pendingFlag;
 
 	void SetTurnOrder() {
-		var botCount = Math.Max(0, optBotFill - roundCurPlayers.Count);
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
 		for (var i = -botCount; i < 0; i++) {
 			playerInfo.Add(new RoundPlayerInfo { owner = i });
 		}
@@ -240,7 +240,7 @@ partial class Room {
 	}
 
 	void InitializeTarget(Func<int, bool> predicate) {
-		PlayerIfNotBot(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
+		PlayerIfHuman(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
 			.PutType(MsgS2C.MOVE_CONFIRM)
 			.PutInt(pendingMove = PickTarget(predicate))
 			.ToArray());
@@ -387,7 +387,7 @@ partial class Room {
 			p.voteReady = p.owner < 0;
 			p.voteJa = rng.NextBool();
 
-			PlayerIfNotBot(p.owner)?.Send(new ByteWriter()
+			PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 				.PutType(p.voteJa ? MsgS2C.MOVE_CONFIRM_FLAG1 : MsgS2C.MOVE_CONFIRM_FLAG0)
 				.ToArray());
 		}
@@ -437,7 +437,7 @@ partial class Room {
 		phase = GamePhase.LEGISLATIVE_DISCARD;
 		pendingMove = rng.Next(3);
 
-		PlayerIfNotBot(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
+		PlayerIfHuman(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
 			.PutType(MsgS2C.PLAYER_PRIVATE_INFO_POLICY_PRESIDENT)
 			.PutInt(
 				((int)deck[deckIndex] << 0)
@@ -459,7 +459,7 @@ partial class Room {
 		pendingMove = rng.Next(2);
 		pendingFlag = rng.NextBool();
 
-		PlayerIfNotBot(playerInfo[chancellorIndex].owner)?.Send(new ByteWriter()
+		PlayerIfHuman(playerInfo[chancellorIndex].owner)?.Send(new ByteWriter()
 			.PutType(MsgS2C.PLAYER_PRIVATE_INFO_POLICY_CHANCELLOR)
 			.PutInt(
 				((int)deck[deckIndex] << 0)
@@ -487,7 +487,7 @@ partial class Room {
 				phase = GamePhase.LEGISLATIVE_VETO;
 				pendingFlag = rng.NextBool();
 
-				PlayerIfNotBot(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
+				PlayerIfHuman(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
 					.PutType(pendingFlag ? MsgS2C.MOVE_CONFIRM_FLAG1 : MsgS2C.MOVE_CONFIRM_FLAG0)
 					.ToArray());
 				return;
@@ -590,7 +590,7 @@ partial class Room {
 	}
 
 	void SendPolicyPeek() {
-		PlayerIfNotBot(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
+		PlayerIfHuman(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
 			.PutType(MsgS2C.PLAYER_PRIVATE_INFO_POLICY_PEEK)
 			.PutInt(
 				((int)deck[deckIndex] << 0)
@@ -637,7 +637,7 @@ partial class Room {
 		var targetPlayer = playerInfo[target];
 		targetPlayer.investigated = true;
 
-		PlayerIfNotBot(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
+		PlayerIfHuman(playerInfo[turnIndex].owner)?.Send(new ByteWriter()
 			.PutType(MsgS2C.PLAYER_PRIVATE_INFO_INVESTIGATION)
 			.PutInt((target << 1) | (targetPlayer.role != SecretRole.LIBERAL ? 1 : 0))
 			.ToArray());
@@ -695,10 +695,6 @@ partial class Room {
 			}
 		} while (i != start && playerInfo[i].executed);
 		return i;
-	}
-
-	Player PlayerIfNotBot(int cn) {
-		return cn >= 0 ? players[cn] : null;
 	}
 }
 

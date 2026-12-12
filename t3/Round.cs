@@ -66,6 +66,12 @@ partial class Room {
 
 	void MoveStarted() {
 		pendingMove = -1;
+
+		if ((curPlayer ? p1 : p0) == -1) {
+			// bots currently make a random move
+
+			TurnEnd();
+		}
 	}
 
 	void MoveEnded() {

@@ -35,7 +35,15 @@ partial class Room {
 
 	void GameOverCleanup2() => gameState.Reset(options); // save memory
 
-	void MoveStarted() => pendingMove = new UT3GameMove(-1, -1);
+	void MoveStarted() {
+		pendingMove = new UT3GameMove(-1, -1);
+
+		if ((curPlayer ? p1 : p0) == -1) {
+			// bots currently make a random move
+
+			TurnEnd();
+		}
+	}
 
 	void MoveEnded() {
 		if (!gameState.IsLegalMove(pendingMove)) {

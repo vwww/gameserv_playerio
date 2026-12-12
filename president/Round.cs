@@ -102,8 +102,8 @@ partial class Room {
 			msg.PutInt(rank);
 		}
 
-		players[p.owner].Send(msg);
-		players[t.owner].Send(msg);
+		PlayerIfHuman(p.owner)?.Send(msg);
+		PlayerIfHuman(t.owner)?.Send(msg);
 	}
 
 	void HandleGiveDownCards(int src, int dst, int num, CardRank a, CardRank b) {
@@ -143,8 +143,8 @@ partial class Room {
 				.PutInt(src)
 				.ToArray());
 
-			players[p.owner].Send(msg);
-			players[t.owner].Send(msg);
+			PlayerIfHuman(p.owner)?.Send(msg);
+			PlayerIfHuman(t.owner)?.Send(msg);
 		} else {
 			Broadcast(msg);
 		}
@@ -243,9 +243,10 @@ partial class Room {
 		bool insertTop = !early && !penalty;
 		var rank = discIndex + (insertTop ? 1 : playerInfo.Count);
 		var totalPlayers = playerInfo.Count + discInfo.Count;
-		c.AddResult(rank, totalPlayers);
+		var role = PlayerScorePresident.RankToRole(rank, totalPlayers);
+		c?.AddResult(rank, totalPlayers, role);
 
-		d.newRole = c.score.roleLast;
+		d.newRole = role;
 
 		var lastIndex = playerInfo.Count - 1;
 		// fix turnIndex
@@ -283,12 +284,13 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
-		foreach (var p in playerInfo) {
-			p.role = 0;
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
+		for (var i = -botCount; i < 0; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = i });
 		}
 
 		var playersByPriority = playerInfo.OrderBy((pl) => {
-			var p = players[pl.owner].priority;
+			var p = PlayerIfHuman(pl.owner)?.priority ?? 0;
 			return p == 0 ? MAX_PLAYERS : p;
 		}).ToList();
 
@@ -300,7 +302,7 @@ partial class Room {
 			var presP = playersByPriority[0];
 			var scumP = playersByPriority[playerInfo.Count - 1];
 
-			if (players[presP.owner].priority == 1) {
+			if (PlayerIfHuman(presP.owner)?.priority == 1) {
 				// could build map of values to playerInfo index, but scanning playerInfo 4 times is still OK
 
 				// ensure president is dealt first card
@@ -317,7 +319,7 @@ partial class Room {
 				}
 			}
 
-			if (players[presP.owner].priority == 2) {
+			if (PlayerIfHuman(presP.owner)?.priority == 2) {
 				vicePres = playerInfo.IndexOf(presP);
 				presP.role = 1;
 				highScum = playerInfo.IndexOf(scumP);
@@ -344,9 +346,11 @@ partial class Room {
 		Broadcast(winMsg.ToArray());
 
 		// handle last player
-		var rank = discIndex + 1;
-		var totalPlayers = 1 + discInfo.Count;
-		players[playerInfo[0].owner].AddResult(rank, totalPlayers);
+		if (playerInfo[0].owner >= 0) {
+			var rank = discIndex + 1;
+			var totalPlayers = 1 + discInfo.Count;
+			players[playerInfo[0].owner].AddResult(rank, totalPlayers, PlayerScorePresident.RankToRole(rank, totalPlayers));
+		}
 	}
 
 	partial void WriteRoundStartInfo3(ByteWriter b) {
@@ -377,7 +381,7 @@ partial class Room {
 			p.discarded.Reset();
 			p.passed = false;
 
-			players[p.owner].Send(new ByteWriter()
+			PlayerIfHuman(p.owner)?.Send(new ByteWriter()
 				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_HAND)
 				.PutCardCount(p.hand)
 				.ToArray());
@@ -412,13 +416,43 @@ partial class Room {
 		if (gamePhase == GamePhase.GIVE_CARDS) {
 			if (pres >= 0) {
 				HandleGiveUpCards(scum, pres, 2);
+
+				if (playerInfo[pres].owner < 0) {
+					ScheduleCallback(() => {
+						lock (players) {
+							if (state == GameState.ACTIVE) {
+								// Bot president, auto give down lowest cards
+								HandleGiveDownCards(pres, scum, 2, 0, 0);
+
+								if ((giveFlags &= ~2) == 0) {
+									TurnEnd();
+								}
+							}
+						}
+					}, 500);
+				}
 			}
 
 			if (vicePres >= 0) {
 				HandleGiveUpCards(highScum, vicePres, 1);
+
+				if (playerInfo[vicePres].owner < 0) {
+					ScheduleCallback(() => {
+						lock (players) {
+							if (state == GameState.ACTIVE) {
+								// Bot vice president, auto give down lowest card
+								HandleGiveDownCards(vicePres, highScum, 1, 0, 0);
+
+								if ((giveFlags &= ~1) == 0) {
+									TurnEnd();
+								}
+							}
+						}
+					}, 750);
+				}
 			}
 
-			if (optMustGiveLowest) {
+			if (optMustGiveLowest || giveFlags == 0) {
 				TurnEnd();
 			}
 
@@ -427,6 +461,18 @@ partial class Room {
 
 		pendingMoveRank = (CardRank)(-1);
 		pendingMoveBase = pendingMoveJokers = 0;
+
+		if (playerInfo[turnIndex].owner < 0) {
+			// Make bot move (currently passes or plays lowest card)
+
+			ScheduleCallback(() => {
+				lock (players) {
+					if (state == GameState.ACTIVE) {
+						TurnEnd();
+					}
+				}
+			}, 500);
+		}
 	}
 
 	void MoveEnded() {

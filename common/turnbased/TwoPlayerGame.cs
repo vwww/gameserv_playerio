@@ -21,7 +21,7 @@ partial class Room {
 
 	Winner winner;
 
-	const int MIN_PLAYERS_ACTIVE = 2;
+	int MIN_PLAYERS_ACTIVE => optBot ? 1 : 2;
 	const int MAX_PLAYERS_ACTIVE = 2;
 
 	partial void WriteWelcome2(ByteWriter b) {
@@ -48,9 +48,14 @@ partial class Room {
 	void InitPlayers() {
 		curPlayer = false; // p0 always goes first
 
-		var turnOrder = rng.NextBit();
-		p0 = roundCurPlayers[turnOrder].cn;
-		p1 = roundCurPlayers[turnOrder ^ 1].cn;
+		// set turn order
+		if (rng.NextBool()) {
+			p0 = roundCurPlayers[0].cn;
+			p1 = roundCurPlayers.Count > 1 ? roundCurPlayers[1].cn : -1;
+		} else {
+			p0 = roundCurPlayers.Count > 1 ? roundCurPlayers[1].cn : -1;
+			p1 = roundCurPlayers[0].cn;
+		}
 
 		// drawOffer = 0; // not needed
 	}
@@ -80,15 +85,17 @@ partial class Room {
 		turnTimer?.Stop();
 		turnTimer = null;
 
+		var pl0 = PlayerIfHuman(p0);
+		var pl1 = PlayerIfHuman(p1);
 		if (winner == Winner.P0) {
-			players[p0].score.AddWin();
-			players[p1].score.AddLoss();
+			pl0?.score.AddWin();
+			pl1?.score.AddLoss();
 		} else if (winner == Winner.P1) {
-			players[p0].score.AddLoss();
-			players[p1].score.AddWin();
+			pl0?.score.AddLoss();
+			pl1?.score.AddWin();
 		} else {
-			players[p0].score.AddTie();
-			players[p1].score.AddTie();
+			pl0?.score.AddTie();
+			pl1?.score.AddTie();
 		}
 
 		Broadcast(new ByteWriter()
@@ -129,8 +136,8 @@ partial class Room {
 					.PutInt(player.cn)
 					.ToArray();
 
-				players[p0].Send(drawOfferMsg);
-				players[p1].Send(drawOfferMsg);
+				PlayerIfHuman(p0)?.Send(drawOfferMsg);
+				PlayerIfHuman(p1)?.Send(drawOfferMsg);
 			} else if (drawOffer != p) {
 				EndRoundEarly(Winner.DRAW);
 			}
@@ -148,8 +155,8 @@ partial class Room {
 					.PutInt(player.cn)
 					.ToArray();
 
-				players[p0].Send(drawRejectMsg);
-				players[p1].Send(drawRejectMsg);
+				PlayerIfHuman(p0)?.Send(drawRejectMsg);
+				PlayerIfHuman(p1)?.Send(drawRejectMsg);
 			}
 		}
 	}

@@ -1,22 +1,28 @@
 partial class Room {
 	int optTurnTime;
-	int optDecks;
+	byte optBots;
+	byte optDecks;
 
-	const int MIN_PLAYERS_ACTIVE = 2;
+	int MIN_PLAYERS_ACTIVE;
 	int MAX_PLAYERS_ACTIVE => 15 * optDecks;
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
-		optDecks = this.ParseGameProp("optDecks", 1, 1, 3);
+		optBots = (byte)this.ParseGameProp("optBots", 2, 1, 4);
+		optDecks = (byte)this.ParseGameProp("optDecks", 1, 1, 3);
+
+		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+
 		RoomData.Clear();
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optDecks", optDecks);
 		UpdateActiveCount();
 	}
 
 	void WriteWelcomeMode(ByteWriter w) {
 		w.PutInt(optTurnTime);
-		w.PutInt(optDecks);
+		w.Add((byte)(((optBots - 1) << 2) | optDecks));
 	}
 }

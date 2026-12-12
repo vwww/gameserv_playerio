@@ -1,6 +1,6 @@
 partial class Room {
 	int optTurnTime;
-	byte optBotFill; // 4 = no bots
+	byte optBots; // 4 = no bots
 
 	bool optSpecialSkip;
 	bool optTrackerPersist;
@@ -18,12 +18,12 @@ partial class Room {
 	byte optHitlerElection;
 	byte optRelaxTermLimits;
 
-	int MIN_PLAYERS_ACTIVE => optBotFill < 5 ? 5 : 1;
+	int MIN_PLAYERS_ACTIVE;
 	const int MAX_PLAYERS_ACTIVE = 10;
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 30000, 5000, 300000);
-		optBotFill = (byte)this.ParseGameProp("optBotFill", 5, 4, 10);
+		optBots = (byte)this.ParseGameProp("optBots", 5, 4, 10);
 		optSpecialSkip = this.ParseGameProp("optSpecialSkip", false);
 		optTrackerPersist = this.ParseGameProp("optTrackerPersist", false);
 		optReveal = this.ParseGameProp("optReveal", false);
@@ -40,13 +40,15 @@ partial class Room {
 		optHitlerElection = (byte)this.ParseGameProp("optHitlerElection", 3, 0, 6);
 		optRelaxTermLimits = (byte)this.ParseGameProp("optRelaxTermLimits", 5, 2, 10);
 
+		MIN_PLAYERS_ACTIVE = optBots < 5 ? 5 : 1;
+
 		optLiberalDeck = Math.Max(optLiberalDeck, (ushort)(5 - optLiberalStart));
 		optFascistDeck = Math.Max(optFascistDeck, (ushort)Math.Max(6 - optFascistStart, 12 - optLiberalStart - optFascistStart - optLiberalDeck));
 
 		RoomData.Clear();
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
-		this.WriteGameProp("optBotFill", optBotFill);
+		this.WriteGameProp("optBots", optBots);
 		this.WriteGameProp("optSpecialSkip", optSpecialSkip);
 		this.WriteGameProp("optTrackerPersist", optTrackerPersist);
 		this.WriteGameProp("optReveal", optReveal);
@@ -68,7 +70,7 @@ partial class Room {
 	void WriteWelcomeMode(ByteWriter w) {
 		w.PutULong((ulong)optTurnTime);
 		w.Add((byte)(
-			(optBotFill - 4)
+			(optBots - 4)
 			| ((int)optTie << 3)
 		));
 		w.Add((byte)(

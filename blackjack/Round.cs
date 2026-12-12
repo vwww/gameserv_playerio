@@ -114,10 +114,12 @@ partial class Room {
 		// player not found
 		if (pn == -1) return;
 
-		var p = playerInfo[pn];
+		ProcessMove(pn, playerInfo[pn], (TurnMove)move);
+	}
 
+	void ProcessMove(int pn, RoundPlayerInfo p, TurnMove move) {
 		if (gamePhase != GamePhase.PLAY) {
-			if (gamePhase == GamePhase.PRE && (TurnMove)move == TurnMove.SURRENDER
+			if (gamePhase == GamePhase.PRE && move == TurnMove.SURRENDER
 				&& p.handIndex == 0
 				&& (optSurrender == ModeSurrender.ANY || optSurrender == ModeSurrender.NOT_ACE && dealerHand.cards.Last() != CardValue.Ace)) {
 				// surrender in pre-phase
@@ -153,10 +155,10 @@ partial class Room {
 			m.PutInt(pn);
 		}
 
-		m.Add(move);
+		m.Add((byte)move);
 
 		bool handFinished;
-		switch ((TurnMove)move) {
+		switch (move) {
 			case TurnMove.DOUBLE: {
 				if (opt21 ||
 					hand.cards.Count > 2 ||
@@ -315,6 +317,10 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
+		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
+		for (var i = -botCount; i < 0; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = i });
+		}
 		rng.Shuffle(playerInfo);
 	}
 
@@ -344,14 +350,64 @@ partial class Room {
 
 			// p.hands.Clear();
 			// p.handIndex = 0;
-			p.bet = Math.Max(2, (ulong)Math.Min(MAX_BALANCE - players[p.owner].balance, 100));
+			p.bet = p.owner < 0 ? 100 : Math.Max(2, (ulong)Math.Min(MAX_BALANCE - players[p.owner].balance, 100));
 			p.insurance = 0;
 			p.ready = false;
 		}
 	}
 
 	void MoveStarted() {
+		if (gamePhase != GamePhase.PLAY) {
+			for (var i = 0; i < playerInfo.Count; i++) {
+				var p = playerInfo[i];
+				if (p.owner >= 0) continue;
+
+				var pn = i;
+				ScheduleCallback(() => {
+					lock (players) {
+						if (state == GameState.ACTIVE) {
+							Broadcast(new ByteWriter()
+								.PutType(MsgS2C.END_TURN_READY)
+								.PutInt(pn));
+
+							p.ready = true;
+							if (playerInfo.All(p => p.ready)) {
+								TurnEnd();
+							}
+						}
+					}
+				}, rng.Next(500, 2000));
+			}
+		} else {
+			if (optSpeed) {
+				if (!extendMove) {
+					for (var i = 0; i < playerInfo.Count; i++) {
+						var p = playerInfo[i];
+						if (p.owner < 0) {
+							ScheduleBotMove(i, p);
+						}
+					}
+				}
+			} else if (playerInfo[turnIndex].owner < 0) {
+				ScheduleBotMove(turnIndex, playerInfo[turnIndex]);
+			}
+		}
+
 		extendMove = false;
+	}
+
+	void ScheduleBotMove(int pn, RoundPlayerInfo p){
+		ScheduleCallback(() => {
+			lock (players) {
+				if (state == GameState.ACTIVE) {
+					ProcessMove(pn, p, TurnMove.STAND);
+
+					if (p.handIndex != p.hands.Count) {
+						ScheduleBotMove(pn, p);
+					}
+				}
+			}
+		}, rng.Next(500, 2000));
 	}
 
 	void MoveEnded() {
@@ -527,6 +583,7 @@ partial class Room {
 				var dealerBJ = dealerHand.IsNaturalBlackjack(false);
 
 				foreach (var p in playerInfo) {
+					if (p.owner < 0) continue;
 					var c = players[p.owner];
 
 					long scoreChange = (dealerBJ ? (long)(p.insurance << 1) : -(long)p.insurance);
