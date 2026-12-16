@@ -45,8 +45,8 @@ partial class Room {
 			case MsgC2S.CHAT: ProcessMsgChat(player, msg); break;
 			case MsgC2S.ACTIVE: ProcessMsgActive(player); break;
 			case MsgC2S.READY: ProcessMsgReady(player); break;
-			case MsgC2S.MOVE_HAND0: ProcessMsgMoveHand(player, msg, false); break;
-			case MsgC2S.MOVE_HAND1: ProcessMsgMoveHand(player, msg, true); break;
+			case MsgC2S.MOVE_HAND0: ProcessMsgMoveHand(player, false); break;
+			case MsgC2S.MOVE_HAND1: ProcessMsgMoveHand(player, true); break;
 			case MsgC2S.MOVE_TARGET: ProcessMsgMoveTarget(player, msg); break;
 			case MsgC2S.MOVE_GUESS: ProcessMsgMoveGuess(player, msg); break;
 			case MsgC2S.MOVE_END: ProcessMsgMoveEnd(player); break;

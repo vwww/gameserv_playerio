@@ -28,7 +28,7 @@ partial class Room {
 			.ToArray());
 	}
 
-	void ProcessMsgMoveHand(Player player, ByteReader msg, bool useHandNew) {
+	void ProcessMsgMoveHand(Player player, bool useHandNew) {
 		if (state == GameState.ACTIVE && CanMakeMove(player)) {
 			useHand = useHandNew;
 			SendMoveConfirm(player);
