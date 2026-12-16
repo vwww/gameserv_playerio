@@ -2,7 +2,7 @@ partial class Room {
 	int ROUND_TIME => optTurnTime;
 
 	readonly TicTacToe t3 = new();
-	readonly T3QuickTable t3QuickTable = new();
+	TicTacToeAI t3AI;
 
 	readonly List<int> moveHistory = new();
 	int board;
@@ -41,9 +41,9 @@ partial class Room {
 		}
 
 		if (optQuick) {
-			int forcedWin = t3QuickTable.LoadTable(optChecked ? optInverted ? 3 : 2 : 1)[board];
-			if (forcedWin != 0) {
-				return forcedWin == 3 ? Winner.DRAW : (forcedWin != 1) == optInverted ? Winner.P0 : Winner.P1;
+			int result = t3AI.CheckResult(board);
+			if (result != 0) {
+				return result == 3 ? Winner.DRAW : (result != 1) == optInverted ? Winner.P0 : Winner.P1;
 			}
 		}
 

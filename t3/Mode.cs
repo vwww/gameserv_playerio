@@ -11,6 +11,9 @@ partial class Room {
 		optInverted = this.ParseGameProp("optInverted", false);
 		optChecked = this.ParseGameProp("optChecked", false);
 		optQuick = this.ParseGameProp("optQuick", false);
+
+		t3AI = new TicTacToeAI(t3, optChecked, optInverted);
+
 		RoomData.Clear();
 
 		this.WriteGameProp("optTurnTime", optTurnTime);
