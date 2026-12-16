@@ -1,5 +1,4 @@
-// can't mark as readonly (Player.IO doesn't allow System.Runtime.CompilerServices.IsReadOnlyAttribute)
-/*readonly*/ struct UT3GameOptions {
+readonly struct UT3GameOptions {
 	public readonly bool Inverted;
 	public readonly bool Quick;
 	public readonly bool Checked;
