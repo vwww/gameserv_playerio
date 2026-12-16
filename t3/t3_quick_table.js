@@ -194,27 +194,21 @@ function browse (state, depth, mark, memo, log, vis) {
   const markNext = mark ^ 3
   const depthNext = depth + 1
 
-  const moves = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-    .map((i) => {
-      const stateNext = state | (mark << (i << 1))
-      if (!validMove(state, i, stateNext, depth)) return
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    const stateNext = state | (mark << (i << 1))
+    if (!validMove(state, i, stateNext, depth) || vis.has(stateNext)) continue
 
-      const [result, terminal] = memo[stateNext]
+    const [v, terminal] = memo[stateNext]
 
-      if (!(terminal || vis.has(stateNext))) browse(stateNext, depthNext, markNext, memo, log, vis)
+    if (terminal) continue
 
-      return [result, stateNext, depthNext, terminal]
-    })
-    .filter(x => x)
-
-  if (!moves.every((r) => r === moves[0])) {
-    moves.forEach(([v, stateNext, depthNext, terminal]) => {
-      if ((v === 1 || v === 2 || v === 4) && !terminal) {
-        // log[v] = Math.min(depthNext, log[v] ?? Number.POSITIVE_INFINITY)
-        // (log[v] ??= {})[stateNext] = v
-        log[stateNext] = v == 4 ? 3 : v
-      }
-    })
+    if (v === 1 || v === 2 || v === 4) {
+      // log[v] = Math.min(depthNext, log[v] ?? Number.POSITIVE_INFINITY)
+      // (log[v] ??= {})[stateNext] = v
+      log[stateNext] = v == 4 ? 3 : v
+    } else {
+      browse(stateNext, depthNext, markNext, memo, log, vis)
+    }
   }
 
   return log
