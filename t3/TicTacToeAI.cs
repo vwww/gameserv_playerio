@@ -18,7 +18,13 @@ readonly struct TicTacToeAI {
 
 		var win = CheckWin(state, depth);
 		if (win != 0) {
-			memo[state] = new State { terminal = true, flags = (byte)(1 << (win - 1)) };
+			memo[state] = new State {
+				terminal = true,
+				endFlags = (byte)(1 << (win - 1)),
+				bestValue = (sbyte)(win == 3 ? 0 : optInverted ? 1 : -1),
+				bestDepth = (byte)depth,
+				moves = null,
+			};
 			return;
 		}
 
@@ -26,19 +32,43 @@ readonly struct TicTacToeAI {
 		var depthNext = depth + 1;
 
 		byte endFlags = 0;
+		sbyte bestValue = -1;
+		byte bestDepth = 0;
+		var moves = new List<int>();
 		for (var i = 0; i < 9; i++) {
 			var stateNext = state | (mark << (i << 1));
-			if (ValidMove(state, i, stateNext, depthNext)) {
-				BuildTables(stateNext, depthNext, markNext);
-				endFlags |= memo[stateNext].flags;
+			if (!ValidMove(state, i, stateNext, depthNext)) {
+				continue;
+			}
+
+			BuildTables(stateNext, depthNext, markNext);
+			var next = memo[stateNext];
+			endFlags |= next.endFlags;
+
+			var value = (sbyte)-next.bestValue;
+			if (bestValue < value || (value == bestValue && (value < 0 ? bestDepth <= next.bestDepth : bestDepth >= next.bestDepth))) {
+				if (bestValue != value || bestDepth != next.bestDepth) {
+					bestValue = value;
+					bestDepth = next.bestDepth;
+					moves.Clear();
+				}
+				moves.Add(i);
 			}
 		}
 
 		var terminal = endFlags == 0;
 		if (terminal) {
-			endFlags = (byte)(((depthNext & 1) ^ (optInverted ? 1 : 0)) + 1);
+			endFlags = (byte)((depthNext & 1) + 1);
+			bestValue = -1;
+			bestDepth = (byte)depth;
 		}
-		memo[state] = new State { terminal = terminal, flags = endFlags };
+		memo[state] = new State {
+			terminal = terminal,
+			endFlags = endFlags,
+			bestValue = bestValue,
+			bestDepth = bestDepth,
+			moves = terminal ? null : moves.ToArray(),
+		};
 	}
 
 	readonly bool ValidMove(int state, int move, int stateNext, int depthNext) =>
@@ -50,14 +80,14 @@ readonly struct TicTacToeAI {
 
 	readonly int CheckWin(int state, int depth) {
 		return depth switch {
-			_ when t3.IsWin(state, (depth & 1) == 0) => 1 << ((depth & 1) ^ 1),
+			_ when t3.IsWin(state, (depth & 1) == 0) => ((depth & 1) ^ (optInverted ? 0 : 1)) + 1,
 			9 => 3,
 			_ => 0,
 		};
 	}
 
 	public readonly int CheckResult(int state) {
-		var flags = memo[state].flags;
+		var flags = memo[state].endFlags;
 		return flags switch {
 			1 or 2 => flags,
 			4 => 3,
@@ -65,8 +95,15 @@ readonly struct TicTacToeAI {
 		};
 	}
 
+	public readonly int[] GetMoves(int state) {
+		return memo[state].moves;
+	}
+
 	struct State {
 		public bool terminal;
-		public byte flags;
+		public byte endFlags;
+		public sbyte bestValue;
+		public byte bestDepth;
+		public int[] moves;
 	}
 }

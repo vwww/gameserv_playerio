@@ -43,7 +43,7 @@ partial class Room {
 		if (optQuick) {
 			int result = t3AI.CheckResult(board);
 			if (result != 0) {
-				return result == 3 ? Winner.DRAW : (result != 1) == optInverted ? Winner.P0 : Winner.P1;
+				return (Winner)result;
 			}
 		}
 
@@ -65,12 +65,11 @@ partial class Room {
 	}
 
 	void MoveStarted() {
-		pendingMove = -1;
-
 		if ((curPlayer ? p1 : p0) == -1) {
-			// bots currently make a random move
-
+			pendingMove = rng.Choice(t3AI.GetMoves(board));
 			TurnEnd();
+		} else {
+			pendingMove = -1;
 		}
 	}
 
