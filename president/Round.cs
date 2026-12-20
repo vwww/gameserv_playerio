@@ -249,35 +249,35 @@ partial class Room {
 		d.newRole = role;
 
 		var lastIndex = playerInfo.Count - 1;
-		FixIndex(ref turnIndex, pn, lastIndex);
+		FixPlayerIndex(ref turnIndex, pn, lastIndex);
 
 		if (early) {
-			FixIndex(ref passIndex, pn, lastIndex);
+			FixPlayerIndex(ref passIndex, pn, lastIndex);
 		} else {
 			passIndex = turnIndex;
 		}
 
-		FixGiveIndex(ref pres, pn);
-		FixGiveIndex(ref scum, pn);
-		FixGiveIndex(ref vicePres, pn);
-		FixGiveIndex(ref highScum, pn);
+		FixRoleIndex(ref pres, pn);
+		FixRoleIndex(ref scum, pn);
+		FixRoleIndex(ref vicePres, pn);
+		FixRoleIndex(ref highScum, pn);
 
 		return insertTop;
 	}
 
-	void FixIndex(ref int i, int pn, int lastIndex) {
-		if (i > pn) {
+	static void FixPlayerIndex(ref int i, int removed, int last) {
+		if (i > removed) {
 			i--;
-		} else if (i == lastIndex) {
+		} else if (i == last) {
 			i = 0;
 		}
 	}
 
-	void FixGiveIndex(ref int g, int pn) {
-		if (g > pn) {
-			g--;
-		} else if (g == pn) {
-			g = -1;
+	static void FixRoleIndex(ref int i, int removed) {
+		if (i > removed) {
+			i--;
+		} else if (i == removed) {
+			i = -1;
 		}
 	}
 

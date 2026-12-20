@@ -236,9 +236,9 @@ partial class Room {
 		return false;
 	}
 
-	static void FixPlayerIndex(ref int playerNum, int removedPlayerNum, int replacementPlayerNum) {
-		if (playerNum > removedPlayerNum) playerNum--;
-		else if (playerNum == removedPlayerNum) playerNum = replacementPlayerNum;
+	static void FixPlayerIndex(ref int i, int removed, int replacement) {
+		if (i > removed) i--;
+		else if (i == removed) i = replacement;
 	}
 
 	void InitializeTarget(Func<int, bool> predicate) {

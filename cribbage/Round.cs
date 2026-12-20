@@ -185,10 +185,10 @@ partial class Room {
 		return false;
 	}
 
-	void FixPlayerIndex(ref int i, int pn, int lastIndex) {
-		if (i > pn) {
+	static void FixPlayerIndex(ref int i, int removed, int last) {
+		if (i > removed) {
 			i--;
-		} else if (i == lastIndex) {
+		} else if (i == last) {
 			i = 0;
 		}
 	}
