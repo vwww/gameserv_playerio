@@ -170,17 +170,17 @@ partial class Room {
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
 		var lastIndex = playerInfo.Count - 1;
-		FixIndex(ref turnIndex, pn, lastIndex);
-		FixIndex(ref dealer, pn, lastIndex);
+		FixPlayerIndex(ref turnIndex, pn, pn == lastIndex ? 0 : pn);
+		FixPlayerIndex(ref dealer, pn, (pn == 0 ? lastIndex : pn) - 1);
 
 		return false;
 	}
 
-	void FixIndex(ref int i, int pn, int lastIndex) {
+	void FixPlayerIndex(ref int i, int pn, int replacement) {
 		if (i > pn) {
 			i--;
-		} else if (i == lastIndex) {
-			i = 0;
+		} else if (i == pn) {
+			i = replacement;
 		}
 	}
 
