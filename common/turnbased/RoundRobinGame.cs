@@ -31,6 +31,21 @@ partial class Room {
 
 	static int RemapBotPN(int pn) => pn < 0 ? pn - 1 : pn;
 
+	void FillBots() {
+		for (var i = roundCurPlayers.Count; i < optBots; i++) {
+			playerInfo.Add(new RoundPlayerInfo { owner = -1 });
+		}
+	}
+
+	void NumberBots() {
+		int botNum = -1;
+		foreach (var p in playerInfo) {
+			if (p.owner < 0) {
+				p.owner = botNum--;
+			}
+		}
+	}
+
 	void WriteWelcomeRoundPlayers(ByteWriter b) {
 		// Write player infos
 		foreach (var p in playerInfo) {

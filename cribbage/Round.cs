@@ -181,12 +181,10 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
-		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
-		for (var i = -botCount; i < 0; i++) {
-			playerInfo.Add(new RoundPlayerInfo { owner = i });
-		}
-
+		FillBots();
 		rng.Shuffle(playerInfo);
+		NumberBots();
+
 		// turnIndex = 0;
 	}
 

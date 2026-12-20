@@ -282,10 +282,7 @@ partial class Room {
 	}
 
 	void SetTurnOrder() {
-		var botCount = Math.Max(0, optBots - roundCurPlayers.Count);
-		for (var i = -botCount; i < 0; i++) {
-			playerInfo.Add(new RoundPlayerInfo { owner = i });
-		}
+		FillBots();
 
 		var playersByPriority = playerInfo.OrderBy((pl) => {
 			var p = PlayerIfHuman(pl.owner)?.priority ?? 0;
@@ -293,6 +290,7 @@ partial class Room {
 		}).ToList();
 
 		rng.Shuffle(playerInfo);
+		NumberBots();
 
 		pres = scum = -1;
 		vicePres = highScum = -1;
