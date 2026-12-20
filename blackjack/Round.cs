@@ -362,10 +362,11 @@ partial class Room {
 				var p = playerInfo[i];
 				if (p.owner >= 0) continue;
 
-				var pn = i;
 				ScheduleCallback(() => {
 					lock (players) {
 						if (state != GameState.ACTIVE) return;
+
+						var pn = playerInfo.IndexOf(p);
 
 						Broadcast(new ByteWriter()
 							.PutType(MsgS2C.END_TURN_READY)
@@ -384,27 +385,29 @@ partial class Room {
 					for (var i = 0; i < playerInfo.Count; i++) {
 						var p = playerInfo[i];
 						if (p.owner < 0) {
-							ScheduleBotMove(i, p);
+							ScheduleBotMove(p);
 						}
 					}
 				}
 			} else if (playerInfo[turnIndex].owner < 0) {
-				ScheduleBotMove(turnIndex, playerInfo[turnIndex]);
+				ScheduleBotMove(playerInfo[turnIndex]);
 			}
 		}
 
 		extendMove = false;
 	}
 
-	void ScheduleBotMove(int pn, RoundPlayerInfo p){
+	void ScheduleBotMove(RoundPlayerInfo p) {
 		ScheduleCallback(() => {
 			lock (players) {
 				if (state != GameState.ACTIVE) return;
 
+				var pn = playerInfo.IndexOf(p);
+
 				ProcessMove(pn, p, TurnMove.STAND);
 
 				if (p.handIndex != p.hands.Count) {
-					ScheduleBotMove(pn, p);
+					ScheduleBotMove(p);
 				}
 			}
 		}, rng.Next(500, 2000));

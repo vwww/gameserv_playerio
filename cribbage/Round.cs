@@ -298,10 +298,11 @@ partial class Room {
 				var p = playerInfo[i];
 				if (p.owner >= 0) continue;
 
-				var pn = i;
 				ScheduleCallback(() => {
 					lock (players) {
 						if (state != GameState.ACTIVE) return;
+
+						var pn = playerInfo.IndexOf(p);
 
 						if (gamePhase == GamePhase.DEAL) {
 							// Make bot move (currently random)
