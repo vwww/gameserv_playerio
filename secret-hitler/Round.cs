@@ -115,6 +115,8 @@ partial class Room {
 		// defer to avoid sending PLAYER_PRIVATE_INFO_ROLE before ROUND_START
 		ScheduleCallback(() => {
 			lock (players) {
+				if (state != GameState.ACTIVE) return;
+
 				foreach (var p in playerInfo) {
 					if (p.owner >= 0) {
 						players[p.owner].Send(msgByRole[(int)p.role]);

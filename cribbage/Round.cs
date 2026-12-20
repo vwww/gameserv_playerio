@@ -288,19 +288,21 @@ partial class Room {
 				var pn = i;
 				ScheduleCallback(() => {
 					lock (players) {
-						if (state == GameState.ACTIVE) {
-							if (gamePhase == GamePhase.DEAL) {
-								HandleMoveKeep(null, p, pn, 4, 5);
-							}
+						if (state != GameState.ACTIVE) return;
 
-							p.passed = true;
-							if (playerInfo.All(p => p.passed)) {
-								TurnEnd();
-							} else {
-								Broadcast(new ByteWriter()
-									.PutType(MsgS2C.MOVE_READY)
-									.PutInt(pn));
-							}
+						if (gamePhase == GamePhase.DEAL) {
+							// Make bot move (currently random)
+
+							HandleMoveKeep(null, p, pn, 4, 5);
+						}
+
+						p.passed = true;
+						if (playerInfo.All(p => p.passed)) {
+							TurnEnd();
+						} else {
+							Broadcast(new ByteWriter()
+								.PutType(MsgS2C.MOVE_READY)
+								.PutInt(pn));
 						}
 					}
 				}, rng.Next(500, 2000));

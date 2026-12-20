@@ -365,15 +365,15 @@ partial class Room {
 				var pn = i;
 				ScheduleCallback(() => {
 					lock (players) {
-						if (state == GameState.ACTIVE) {
-							Broadcast(new ByteWriter()
-								.PutType(MsgS2C.END_TURN_READY)
-								.PutInt(pn));
+						if (state != GameState.ACTIVE) return;
 
-							p.ready = true;
-							if (playerInfo.All(p => p.ready)) {
-								TurnEnd();
-							}
+						Broadcast(new ByteWriter()
+							.PutType(MsgS2C.END_TURN_READY)
+							.PutInt(pn));
+
+						p.ready = true;
+						if (playerInfo.All(p => p.ready)) {
+							TurnEnd();
 						}
 					}
 				}, rng.Next(500, 2000));
@@ -399,12 +399,12 @@ partial class Room {
 	void ScheduleBotMove(int pn, RoundPlayerInfo p){
 		ScheduleCallback(() => {
 			lock (players) {
-				if (state == GameState.ACTIVE) {
-					ProcessMove(pn, p, TurnMove.STAND);
+				if (state != GameState.ACTIVE) return;
 
-					if (p.handIndex != p.hands.Count) {
-						ScheduleBotMove(pn, p);
-					}
+				ProcessMove(pn, p, TurnMove.STAND);
+
+				if (p.handIndex != p.hands.Count) {
+					ScheduleBotMove(pn, p);
 				}
 			}
 		}, rng.Next(500, 2000));

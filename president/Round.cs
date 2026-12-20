@@ -418,13 +418,13 @@ partial class Room {
 				if (playerInfo[pres].owner < 0) {
 					ScheduleCallback(() => {
 						lock (players) {
-							if (state == GameState.ACTIVE) {
-								// Bot president, auto give down lowest cards
-								HandleGiveDownCards(pres, scum, 2, 0, 0);
+							if (state != GameState.ACTIVE) return;
 
-								if ((giveFlags &= ~2) == 0) {
-									TurnEnd();
-								}
+							// Bot president, auto give down lowest cards
+							HandleGiveDownCards(pres, scum, 2, 0, 0);
+
+							if ((giveFlags &= ~2) == 0) {
+								TurnEnd();
 							}
 						}
 					}, 500);
@@ -437,13 +437,13 @@ partial class Room {
 				if (playerInfo[vicePres].owner < 0) {
 					ScheduleCallback(() => {
 						lock (players) {
-							if (state == GameState.ACTIVE) {
-								// Bot vice president, auto give down lowest card
-								HandleGiveDownCards(vicePres, highScum, 1, 0, 0);
+							if (state != GameState.ACTIVE) return;
 
-								if ((giveFlags &= ~1) == 0) {
-									TurnEnd();
-								}
+							// Bot vice president, auto give down lowest card
+							HandleGiveDownCards(vicePres, highScum, 1, 0, 0);
+
+							if ((giveFlags &= ~1) == 0) {
+								TurnEnd();
 							}
 						}
 					}, 750);
