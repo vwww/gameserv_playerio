@@ -160,17 +160,8 @@ partial class Room {
 	bool WriteEliminateInfo(ByteWriter b, RoundDiscInfo d, int pn, RoundPlayerInfo p, Player c, bool early, out bool newMove, out bool moveStarted) {
 		d.score = p.score;
 
-		if (newMove = moveStarted = gamePhase != GamePhase.POST) {
-			EndHand(true);
-		} else if (playerInfo.All(x => x == p || x.passed)) {
-			ScheduleCallback(() => {
-				lock (players) {
-					if (state != GameState.ACTIVE || gamePhase != GamePhase.POST) return;
-
-					TurnEnd();
-				}
-			}, 25);
-		}
+		newMove = moveStarted = true;
+		EndHand(true);
 
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
@@ -568,7 +559,10 @@ partial class Room {
 	}
 
 	void EndHand(bool forcePost) {
-		handNum++;
+		if (gamePhase != GamePhase.POST) {
+			handNum++;
+		}
+
 		if (optPost || forcePost) {
 			gamePhase = GamePhase.POST;
 		} else {
