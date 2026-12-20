@@ -164,27 +164,27 @@ partial class Room {
 	bool WriteEliminateInfo(ByteWriter b, RoundDiscInfo d, int pn, RoundPlayerInfo p, Player c, bool early, out bool newMove, out bool moveStarted) {
 		d.score = p.score;
 
-		newMove = moveStarted = gamePhase != GamePhase.POST || playerInfo.All(x => x == p || x.passed);
+		newMove = moveStarted = true;
 		if (gamePhase != GamePhase.POST) {
 			EndHand();
-		} else if (newMove) {
+		} else {
 			UnsetPassed();
 		}
 
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
 		var lastIndex = playerInfo.Count - 1;
-		FixPlayerIndex(ref turnIndex, pn, pn == lastIndex ? 0 : pn);
-		FixPlayerIndex(ref dealer, pn, (pn == 0 ? lastIndex : pn) - 1);
+		FixPlayerIndex(ref turnIndex, pn, lastIndex);
+		FixPlayerIndex(ref dealer, pn, lastIndex);
 
 		return false;
 	}
 
-	void FixPlayerIndex(ref int i, int pn, int replacement) {
+	void FixPlayerIndex(ref int i, int pn, int lastIndex) {
 		if (i > pn) {
 			i--;
-		} else if (i == pn) {
-			i = replacement;
+		} else if (i == lastIndex) {
+			i = 0;
 		}
 	}
 
@@ -227,7 +227,7 @@ partial class Room {
 		startTime = DateTime.UtcNow;
 		handNum = 0;
 
-		dealer = -1;
+		dealer = 0;
 		StartHand();
 	}
 
@@ -241,10 +241,6 @@ partial class Room {
 		deckIndex = 0;
 		cribIndex = playerInfo.Count == 3 ? 1 : 0;
 
-		// rotate to next dealer
-		if (++dealer == playerInfo.Count) {
-			dealer = 0;
-		}
 		if ((turnIndex = dealer + 1) == playerInfo.Count) {
 			turnIndex = 0;
 		}
@@ -562,6 +558,10 @@ partial class Room {
 			return;
 		}
 
+		// rotate to next dealer
+		if (++dealer == playerInfo.Count) {
+			dealer = 0;
+		}
 		EndHand();
 	}
 
