@@ -190,7 +190,7 @@ partial class Room {
 		// turnIndex = 0;
 	}
 
-	bool IsGameOver() => roundCurPlayers.Count <= 1 || gamePhase == GamePhase.END;
+	bool IsGameOver() => roundCurPlayers.Count < 1 || playerInfo.Count < 2 || gamePhase == GamePhase.END;
 
 	void GameOver() {
 		var duration = (ulong)(DateTime.UtcNow - startTime).TotalMilliseconds;
