@@ -164,7 +164,8 @@ partial class Room {
 	bool WriteEliminateInfo(ByteWriter b, RoundDiscInfo d, int pn, RoundPlayerInfo p, Player c, bool early, out bool newMove, out bool moveStarted) {
 		d.score = p.score;
 
-		if (newMove = moveStarted = gamePhase != GamePhase.POST) {
+		newMove = moveStarted = gamePhase != GamePhase.POST || playerInfo.All((p) => p.passed);
+		if (gamePhase != GamePhase.POST) {
 			EndHand();
 		}
 
