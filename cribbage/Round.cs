@@ -164,8 +164,9 @@ partial class Room {
 	bool WriteEliminateInfo(ByteWriter b, RoundDiscInfo d, int pn, RoundPlayerInfo p, Player c, bool early, out bool newMove, out bool moveStarted) {
 		d.score = p.score;
 
-		newMove = moveStarted = true;
-		EndHand();
+		if (newMove = moveStarted = gamePhase != GamePhase.POST) {
+			EndHand();
+		}
 
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
