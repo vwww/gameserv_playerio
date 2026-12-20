@@ -128,7 +128,7 @@ partial class Room {
 		}
 	}
 
-	bool IsGameOver() => playerInfo.Count <= 1 || drawPile.Count <= 1;
+	bool IsGameOver() => roundCurPlayers.Count <= 1 || drawPile.Count <= 1;
 
 	void GameOver() {
 		var winMsg = new ByteWriter().PutType(MsgS2C.END_ROUND);

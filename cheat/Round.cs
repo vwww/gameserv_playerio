@@ -198,7 +198,7 @@ partial class Room {
 		passIndex = -1;
 	}
 
-	bool IsGameOver() => playerInfo.Count <= 1;
+	bool IsGameOver() => roundCurPlayers.Count <= 1;
 
 	void GameOver() {
 		var duration = (ulong)(DateTime.UtcNow - startTime).TotalMilliseconds;

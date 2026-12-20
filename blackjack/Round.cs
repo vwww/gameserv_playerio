@@ -324,7 +324,7 @@ partial class Room {
 		rng.Shuffle(playerInfo);
 	}
 
-	bool IsGameOver() => playerInfo.Count < 1 || gamePhase == GamePhase.END;
+	bool IsGameOver() => roundCurPlayers.Count < 1 || gamePhase == GamePhase.END;
 
 	void GameOver() {
 		if (gamePhase != GamePhase.END) {
