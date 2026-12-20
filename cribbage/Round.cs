@@ -81,14 +81,10 @@ partial class Room {
 			p.cards.RemoveAt(discard0);
 		}
 
-		if (player == null) {
-			return;
-		}
-
-		var msg = new ByteWriter()
-			.PutType(MsgS2C.MOVE_CONFIRM);
-		msg.Add((byte)(discard0 | (discard1 << 3)));
-		player.Send(msg);
+		player?.Send(new ByteWriter()
+			.PutType(MsgS2C.MOVE_CONFIRM)
+			.Put((byte)(discard0 | (discard1 << 3)))
+		);
 	}
 
 	void ProcessMsgMovePlay(Player player, ByteReader msg) {

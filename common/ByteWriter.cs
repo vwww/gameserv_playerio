@@ -1,4 +1,9 @@
 class ByteWriter : List<byte> {
+	public ByteWriter Put(byte val) {
+		Add(val);
+		return this;
+	}
+
 	public ByteWriter PutUShort(ushort val) {
 		Add((byte)(val >> 8));
 		Add((byte)val);
