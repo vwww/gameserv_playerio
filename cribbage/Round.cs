@@ -224,7 +224,6 @@ partial class Room {
 		handNum = 0;
 
 		dealer = -1;
-		turnIndex = 0;
 		StartHand();
 	}
 
@@ -242,7 +241,7 @@ partial class Room {
 		if (++dealer == playerInfo.Count) {
 			dealer = 0;
 		}
-		if (++turnIndex == playerInfo.Count) {
+		if ((turnIndex = dealer + 1) == playerInfo.Count) {
 			turnIndex = 0;
 		}
 
