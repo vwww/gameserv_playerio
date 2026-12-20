@@ -287,7 +287,7 @@ partial class Room {
 
 				ScheduleCallback(() => {
 					lock (players) {
-						if (state != GameState.ACTIVE) return;
+						if (state != GameState.ACTIVE || gamePhase == GamePhase.PLAY) return;
 
 						var pn = playerInfo.IndexOf(p);
 
