@@ -170,14 +170,18 @@ partial class Room {
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
 
 		var lastIndex = playerInfo.Count - 1;
-		// fix turnIndex
-		if (turnIndex > pn) {
-			turnIndex--;
-		} else if (turnIndex == lastIndex) {
-			turnIndex = 0;
-		}
+		FixIndex(ref turnIndex, pn, lastIndex);
+		FixIndex(ref dealer, pn, lastIndex);
 
 		return false;
+	}
+
+	void FixIndex(ref int i, int pn, int lastIndex) {
+		if (i > pn) {
+			i--;
+		} else if (i == lastIndex) {
+			i = 0;
+		}
 	}
 
 	void SetTurnOrder() {
@@ -219,48 +223,57 @@ partial class Room {
 		startTime = DateTime.UtcNow;
 		handNum = 0;
 
-		gamePhase = GamePhase.DEAL;
+		dealer = -1;
+		turnIndex = 0;
+		StartHand();
 	}
 
 	void StartHand() {
+		gamePhase = GamePhase.DEAL;
+
 		trickNum = trickTurn = 0;
 		trickCount = 0;
 		play.Clear();
 
-		deckIndex = cribIndex = 0;
+		deckIndex = 0;
+		cribIndex = playerInfo.Count == 3 ? 1 : 0;
 
-		// pick dealer
-		dealer = rng.Next(playerInfo.Count);
-		if ((turnIndex = dealer + 1) == playerInfo.Count) {
+		// rotate to next dealer
+		if (++dealer == playerInfo.Count) {
+			dealer = 0;
+		}
+		if (++turnIndex == playerInfo.Count) {
 			turnIndex = 0;
 		}
 
-		Broadcast(new ByteWriter()
-			.PutType(MsgS2C.END_TURN)
-			.PutInt(dealer));
+		ScheduleCallback(() => { // defer to avoid sending hand info too early
+			lock (players) {
+				if (state != GameState.ACTIVE) return;
 
-		// deal cards
-		var cardsPerPlayer = playerInfo.Count > 2 ? 5 : 6;
+				// deal cards
+				var cardsPerPlayer = playerInfo.Count > 2 ? 5 : 6;
 
-		foreach (var p in playerInfo) {
-			var msg = new ByteWriter()
-				.PutType(MsgS2C.PLAYER_PRIVATE_INFO_HAND);
+				foreach (var p in playerInfo) {
+					var msg = new ByteWriter()
+						.PutType(MsgS2C.PLAYER_PRIVATE_INFO_HAND);
 
-			p.cards.Clear();
-			p.played = 0;
-			for (var i = 0; i < cardsPerPlayer; i++) {
-				var c = DrawDeck();
-				p.cards.Add(c);
-				msg.Add(c);
+					p.cards.Clear();
+					p.played = 0;
+					for (var i = 0; i < cardsPerPlayer; i++) {
+						var c = DrawDeck();
+						p.cards.Add(c);
+						msg.Add(c);
+					}
+					// p.passed = false;
+
+					PlayerIfHuman(p.owner)?.Send(msg);
+				}
+
+				if (playerInfo.Count == 3) {
+					crib[0] = DrawDeck();
+				}
 			}
-			// p.passed = false;
-
-			PlayerIfHuman(p.owner)?.Send(msg);
-		}
-
-		if (playerInfo.Count == 3) {
-			crib[cribIndex++] = DrawDeck();
-		}
+		}, 25);
 	}
 
 	byte DrawDeck() {
@@ -274,10 +287,6 @@ partial class Room {
 	}
 
 	void MoveStarted() {
-		if (gamePhase == GamePhase.DEAL) {
-			StartHand();
-		}
-
 		pendingMove = 4;
 
 		if (gamePhase != GamePhase.PLAY) {
@@ -371,8 +380,8 @@ partial class Room {
 				break;
 
 			case GamePhase.POST:
-				gamePhase = GamePhase.DEAL;
 				UnsetPassed();
+				StartHand();
 				break;
 		}
 
@@ -555,7 +564,11 @@ partial class Room {
 
 	void EndHand() {
 		handNum++;
-		gamePhase = optPost ? GamePhase.POST : GamePhase.DEAL;
+		if (optPost) {
+			gamePhase = GamePhase.POST;
+		} else {
+			StartHand();
+		}
 		UnsetPassed();
 	}
 
