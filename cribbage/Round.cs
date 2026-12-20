@@ -161,7 +161,7 @@ partial class Room {
 		d.score = p.score;
 
 		if (newMove = moveStarted = gamePhase != GamePhase.POST) {
-			EndHand();
+			EndHand(true);
 		} else if (playerInfo.All(x => x == p || x.passed)) {
 			ScheduleCallback(() => {
 				lock (players) {
@@ -564,12 +564,12 @@ partial class Room {
 		if (++dealer == playerInfo.Count) {
 			dealer = 0;
 		}
-		EndHand();
+		EndHand(false);
 	}
 
-	void EndHand() {
+	void EndHand(bool forcePost) {
 		handNum++;
-		if (optPost) {
+		if (optPost || forcePost) {
 			gamePhase = GamePhase.POST;
 		} else {
 			StartHand();
