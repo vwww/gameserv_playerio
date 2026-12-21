@@ -331,13 +331,16 @@ partial class Room {
 	}
 
 	void MoveEnded() {
-		do EndPhase();
+		var msg = new ByteWriter();
+
+		do EndMovePhase(msg);
 		while (gamePhase == GamePhase.PLAY && SkipMove());
+
+		Broadcast(msg);
 	}
 
-	void EndPhase() {
-		var msg = new ByteWriter()
-			.PutType(MsgS2C.END_TURN);
+	void EndMovePhase(ByteWriter msg) {
+		msg.PutType(MsgS2C.END_TURN);
 
 		switch (gamePhase) {
 			case GamePhase.DEAL: {
@@ -374,8 +377,6 @@ partial class Room {
 				StartHand();
 				break;
 		}
-
-		Broadcast(msg);
 	}
 
 	byte GetRankLimit() {
