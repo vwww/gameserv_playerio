@@ -161,6 +161,9 @@ partial class Room {
 		d.score = p.score;
 
 		newMove = moveStarted = true;
+		if (gamePhase == GamePhase.PRE) {
+			MoveEnded();
+		}
 		EndHand(true);
 
 		c.score.AddRank(playerInfo.Count, playerInfo.Count + discInfo.Count);
