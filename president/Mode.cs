@@ -47,6 +47,9 @@ partial class Room {
 		optFirstTrick = (ModeFirstTrick)this.ParseGameProp("optFirstTrick", (int)ModeFirstTrick.SCUM, 0, (int)ModeFirstTrick.NUM - 1);
 
 		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+		if (optDecks < 5) {
+			optBots = Math.Min(optBots, (byte)(((52 + optJokers) * (byte)optDecks) >> 1));
+		}
 
 		RoomData.Clear();
 

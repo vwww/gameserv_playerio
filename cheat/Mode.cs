@@ -52,6 +52,9 @@ partial class Room {
 		optRankother = this.ParseGameProp("optRankother", false);
 
 		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+		if (optDecks < 3) {
+			optBots = Math.Min(optBots, (byte)(54 * optDecks));
+		}
 
 		if (!(optCountSame || optCountMore || optCountLess)) {
 			optCountSame = optCountMore = optCountLess = true;
