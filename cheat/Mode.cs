@@ -56,6 +56,9 @@ partial class Room {
 			optBots = Math.Min(optBots, (byte)(54 * optDecks));
 		}
 
+		if (!(optCountSame || optCountMore || optCountLess)) {
+			optCountSame = optCountMore = optCountLess = true;
+		}
 		if (!(optRankStartA || optRankStartO || optRankStartK)) {
 			optRankStartA = optRankStartO = optRankStartK = true;
 		}
