@@ -38,7 +38,7 @@ partial class Room {
 		optFascistStart = (byte)this.ParseGameProp("optFascistStart", 0, 0, 5);
 		optVetoUnlock = (byte)this.ParseGameProp("optVetoUnlock", 5, 0, 6);
 		optHitlerElection = (byte)this.ParseGameProp("optHitlerElection", 3, 0, 6);
-		optRelaxTermLimits = (byte)this.ParseGameProp("optRelaxTermLimits", 5, 2, 10);
+		optRelaxTermLimits = (byte)this.ParseGameProp("optRelaxTermLimits", 5, 3, 10);
 
 		MIN_PLAYERS_ACTIVE = optBots < 5 ? 5 : 1;
 
