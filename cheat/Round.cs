@@ -452,13 +452,13 @@ partial class Room {
 			return optRank1d;
 		} else if (a == b - 2) {
 			return optRank2d;
-		} else if (a == CardRank.Joker - 1 && b == 0) {
-			return optRank1uw;
 		} else if (a == 0 && b == CardRank.Joker - 1) {
+			return optRank1uw;
+		} else if (a == CardRank.Joker - 1 && b == 0) {
 			return optRank1dw;
-		} else if (a == CardRank.Joker - 1 && b == (CardRank)1 || a == CardRank.Joker - 2 && b == 0) {
-			return optRank2uw;
 		} else if (a == 0 && b == CardRank.Joker - 2 || a == (CardRank)1 && b == CardRank.Joker - 1) {
+			return optRank2uw;
+		} else if (a == CardRank.Joker - 1 && b == (CardRank)1 || a == CardRank.Joker - 2 && b == 0) {
 			return optRank2dw;
 		} else {
 			return optRankother;
