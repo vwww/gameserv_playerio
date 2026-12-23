@@ -4,7 +4,7 @@ partial class Room {
 	byte optDecks;
 
 	int MIN_PLAYERS_ACTIVE;
-	int MAX_PLAYERS_ACTIVE => 15 * optDecks;
+	int MAX_PLAYERS_ACTIVE => 16 * optDecks - 1;
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
