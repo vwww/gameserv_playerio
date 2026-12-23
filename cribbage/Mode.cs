@@ -15,7 +15,7 @@ partial class Room {
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 30000, 5000, 120000);
 		optBots = (byte)this.ParseGameProp("optBots", 2, 1, 4);
-		optScoreTarget = (ushort)this.ParseGameProp("optScoreTarget", 121, 1, 10000);
+		optScoreTarget = (ushort)this.ParseGameProp("optScoreTarget", 121, 1, 1000);
 		optSkipEmpty = this.ParseGameProp("optSkipEmpty", true);
 		optSkipPass = this.ParseGameProp("optSkipPass", true);
 		optSkipOnlyMove = this.ParseGameProp("optSkipOnlyMove", false);
