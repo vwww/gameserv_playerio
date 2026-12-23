@@ -44,11 +44,11 @@ partial class Room {
 
 			if (optDealer >= ModeDealer.HOLE0) {
 				optInsureLate = false;
-
-				if (optDealer == ModeDealer.HOLE1 && (opt21 || optSurrender == ModeSurrender.OFF)) {
-					optDealer = ModeDealer.HOLE0;
-				}
 			}
+		}
+
+		if (optDealer == ModeDealer.HOLE1 && (opt21 || optSurrender == ModeSurrender.OFF)) {
+			optDealer = ModeDealer.HOLE0;
 		}
 
 		RefillShoe();
