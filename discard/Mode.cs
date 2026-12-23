@@ -8,10 +8,11 @@ partial class Room {
 
 	void ParseMode() {
 		optTurnTime = this.ParseGameProp("optTurnTime", 20000, 5000, 60000);
-		optBots = (byte)this.ParseGameProp("optBots", 2, 1, 4);
+		optBots = (byte)this.ParseGameProp("optBots", 2, 1, 47);
 		optDecks = (byte)this.ParseGameProp("optDecks", 1, 1, 3);
 
 		MIN_PLAYERS_ACTIVE = optBots < 2 ? 2 : 1;
+		optBots = Math.Min(optBots, (byte)MAX_PLAYERS_ACTIVE);
 
 		RoomData.Clear();
 
