@@ -469,8 +469,8 @@ partial class Room {
 		return optRank0 || optRankother
 		|| (rank == CardRank.Joker - 1 ? optRank1uw : optRank1u)
 		|| (rank == 0 ? optRank1dw : optRank1d)
-		|| (rank == CardRank.Joker - 2 ? optRank2uw : optRank2u)
-		|| (rank == (CardRank)1 ? optRank2dw : optRank2d);
+		|| (rank >= CardRank.Joker - 2 ? optRank2uw : optRank2u)
+		|| (rank <= (CardRank)1 ? optRank2dw : optRank2d);
 	}
 
 	bool NextCountImpossible(ulong count) {
