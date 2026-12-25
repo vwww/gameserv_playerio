@@ -598,7 +598,7 @@ partial class Room {
 			lock (players) {
 				if (state != GameState.ACTIVE) return;
 
-				InitializeTarget(CanNominate);
+				InitializeTarget(predicate);
 			}
 		}, 25);
 
