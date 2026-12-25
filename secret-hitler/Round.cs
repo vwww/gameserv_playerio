@@ -556,37 +556,53 @@ partial class Room {
 			}
 		}
 
-		if (policy == Policy.FASCIST && (optChaosPower || !trackerReachedThree)) {
-			switch (enactedFascist) {
-				case 1:
-					if (initialPlayerCount <= 8) {
-						break;
-					}
-					phase = GamePhase.EXECUTIVE_INVESTIGATE;
-					InitializeTarget(CanInvestigate);
-					return;
-				case 2:
-					if (initialPlayerCount <= 6) {
-						break;
-					}
-					phase = GamePhase.EXECUTIVE_INVESTIGATE;
-					InitializeTarget(CanInvestigate);
-					return;
-				case 3:
-					if (initialPlayerCount <= 6) {
-						SendPolicyPeek();
-						break;
-					}
-					phase = GamePhase.EXECUTIVE_SPECIAL;
-					InitializeTarget(CanSpecialElect);
-					return;
-				default:
-					phase = GamePhase.EXECUTIVE_EXECUTE;
-					InitializeTarget(CanExecute);
-					return;
-			}
+		if (policy == Policy.FASCIST && (optChaosPower || !trackerReachedThree) && ApplyPower()) {
+			return;
 		}
 		EndGovernment();
+	}
+
+	bool ApplyPower() {
+		Func<int, bool> predicate;
+
+		switch (enactedFascist) {
+			case 1:
+				if (initialPlayerCount <= 8) {
+					return false;
+				}
+				phase = GamePhase.EXECUTIVE_INVESTIGATE;
+				predicate = CanInvestigate;
+				break;
+			case 2:
+				if (initialPlayerCount <= 6) {
+					return false;
+				}
+				phase = GamePhase.EXECUTIVE_INVESTIGATE;
+				predicate = CanInvestigate;
+				break;
+			case 3:
+				if (initialPlayerCount <= 6) {
+					SendPolicyPeek();
+					return false;
+				}
+				phase = GamePhase.EXECUTIVE_SPECIAL;
+				predicate = CanSpecialElect;
+				break;
+			default:
+				phase = GamePhase.EXECUTIVE_EXECUTE;
+				predicate = CanExecute;
+				break;
+		}
+
+		ScheduleCallback(() => {
+			lock (players) {
+				if (state != GameState.ACTIVE) return;
+
+				InitializeTarget(CanNominate);
+			}
+		}, 25);
+
+		return true;
 	}
 
 	void SendPolicyPeek() {
@@ -684,7 +700,14 @@ partial class Room {
 		chancellorIndex = -1;
 		phase = GamePhase.NOMINATE;
 		turnNum++;
-		InitializeTarget(CanNominate);
+
+		ScheduleCallback(() => {
+			lock (players) {
+				if (state != GameState.ACTIVE) return;
+
+				InitializeTarget(CanNominate);
+			}
+		}, 25);
 	}
 
 	int NextAlive(int start) {
